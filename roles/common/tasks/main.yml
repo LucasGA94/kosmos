@@ -1,0 +1,32 @@
+---
+# Rol 'common': prepara el host (instala docker si hace falta)
+- name: Instalar paquetes necesarios apt
+  apt:
+    name: ['apt-transport-https', 'ca-certificates', 'curl', 'gnupg', 'lsb-release']
+    state: present
+  become: true
+  when: ansible_os_family == "Debian"
+
+- name: Añadir clave y repo Docker (Debian/Ubuntu)
+  apt_key:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Añadir repo docker (Debian/Ubuntu)
+  apt_repository:
+    repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+    state: present
+  when: ansible_os_family == "Debian"
+
+- name: Instalar Docker
+  apt:
+    name: ['docker-ce', 'docker-ce-cli', 'containerd.io']
+    state: present
+    update_cache: yes
+  when: ansible_os_family == "Debian"
+
+- name: Ensure docker python module present for Ansible (pip)
+  pip:
+    name: docker
+  become: true

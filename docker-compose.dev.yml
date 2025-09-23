@@ -1,0 +1,8 @@
+version: '3.8'
+services:
+  web:
+    volumes:
+      - ./docker:/app
+    environment:
+      - FLASK_ENV=development
+    command: ["python", "app.py"]
