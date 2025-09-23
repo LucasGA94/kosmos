@@ -5,7 +5,7 @@ from datetime import datetime
 
 app = Flask(__name__, template_folder="templates")
 
-NASA_API_KEY = os.getenv("Pcx1Fpj9GRqBjWVTjfswsOda3OYs55vunr9H1gzk", "DEMO_KEY")
+NASA_API_KEY = os.getenv("Pcx1Fpj9GRqBjWVTjfswsOda3OYs55vunr9H1gzk")
 NASA_API_URL = "https://api.nasa.gov/neo/rest/v1/feed"
 
 def validate_date(date_str):
