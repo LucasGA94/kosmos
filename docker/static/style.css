@@ -1,14 +1,15 @@
-/* ==================== MENÚ HORIZONTAL ==================== */
 /* ==================== HEADER Y TÍTULO ==================== */
 header {
     background-color: #1b263b;   /* Fondo del header */
-    padding: 20px;               /* Espacio interno */
+    padding: 10px;               /* Espacio interno */
     display: flex;               /* Activamos flexbox */
     flex-direction: column;      /* Coloca h1 y nav en columna */
     align-items: center;         /* Centra horizontalmente todos los hijos */
     position: sticky;            /* Fija el header al hacer scroll */
     top: 0;
     z-index: 1000;
+    border-radius: 15px;         /* Bordes redondeados */
+
 }
 
 header h1 {
@@ -19,6 +20,7 @@ header h1 {
     color: #f0f0f0;              /* Color del texto */
 }
 
+/* ==================== MENÚ HORIZONTAL ==================== */
 /* Convierte la lista de enlaces en un menú horizontal */
 nav ul {
     list-style: none;          /* Quita los bullets */
@@ -37,13 +39,13 @@ nav ul li {
 /* Estilo de los botones del menú */
 nav ul li a {
     display: inline-block;           /* Para que el padding funcione */
-    padding: 8px 16px;               /* Espacio dentro del botón */
+    padding: 8px 12px;               /* Espacio dentro del botón */
     color: #ffffff;                   /* Color del texto */
     background-color: #1b263b;       /* Color de fondo del botón */
     border-radius: 5px;               /* Bordes redondeados */
     text-decoration: none;            /* Quita subrayado */
     font-weight: bold;                /* Texto en negrita */
-    font-size: 1.1em;                 /* Tamaño del texto */
+    font-size: 0.9em;                 /* Tamaño del texto */
     transition: background-color 0.2s, color 0.2s, transform 0.2s; /* Animaciones suaves */
     border: none;                     /* Quita bordes predeterminados */
     outline: none;                    /* Quita outline azul */
@@ -52,7 +54,7 @@ nav ul li a {
 
 /* Efecto hover de los botones del menú */
 nav ul li a:hover {
-    background-color: #7164b0;       /* Cambia el fondo al pasar el cursor */
+    background-color: #000000;       /* Cambia el fondo al pasar el cursor */
     color: #ffffff;                  /* Mantiene el texto en blanco */
     transform: scale(1.05);          /* Ligero efecto de zoom */
 }
@@ -70,18 +72,41 @@ section {
 
 /* Estilos para formularios */
 form {
-    display: flex;                   /* Formulario horizontal flexible */
-    flex-wrap: wrap;                 /* Permite que los inputs bajen de línea si no caben */
-    gap: 10px;                        /* Espacio entre elementos */
-    margin-bottom: 20px;             /* Espacio debajo del formulario */
+    display: flex;               /* Mantiene los elementos en línea */
+    flex-wrap: wrap;             /* Permite que bajen de línea si no caben */
+    gap: 10px;                   /* Espacio entre input y botón */
+    margin-bottom: 20px;         /* Espacio debajo del formulario */
+    justify-content: flex-start; /* Opcional: alinea a la izquierda */
+}
+
+form label {
+    font-weight: bold;           /* Etiqueta en negrita */
+    margin-right: 5px;           /* Espacio entre etiqueta e input */
+    align-self: center;          /* Centra verticalmente con el input */
 }
 
 input[type="date"] {
-    flex: 1;                          /* Ocupa todo el espacio disponible */
-    padding: 8px;                      /* Espacio interno */
-    border-radius: 5px;               /* Bordes redondeados */
-    border: none;                     /* Quita borde predeterminado */
-    font-size: 1em;
+    width: 150px;                /* Ancho fijo más estrecho */
+    padding: 6px 8px;            /* Espacio interno compacto */
+    border-radius: 5px;          /* Bordes redondeados */
+    border: 1px solid #ccc;      /* Borde ligero para visibilidad */
+    font-size: 1em;              
+}
+
+button {
+    padding: 6px 12px;           /* Tamaño proporcional al input */
+    border-radius: 5px;          
+    border: none;                
+    background-color: #5c79a0;   /* Color de fondo */
+    color: white;                
+    cursor: pointer;             
+    font-size: 1em;              
+    transition: background-color 0.2s, transform 0.2s; /* Efecto hover */
+}
+
+button:hover {
+    background-color: #4a6274;   /* Fondo al pasar el cursor */
+    transform: scale(1.03);      /* Ligero zoom */
 }
 
 /* Botones del formulario */
@@ -138,11 +163,16 @@ li ul li {
 }
 
 /* ==================== NEWS ==================== */
-.news-card {
-    background-color: #92afe4;
-    border-radius: 8px;
-    padding: 15px;
-    margin-bottom: 15px;
+.news-card img {
+    width: 100%;                  /* Ocupa todo el ancho de la card */
+    max-width: 100%;              /* Nunca más ancha que el contenedor */
+    height: auto;                 /* Mantiene proporción */
+    max-height: 300px;            /* Limita altura máxima (opcional) */
+    border-radius: 8px 8px 0 0;   /* Bordes redondeados solo arriba */
+    margin-bottom: 10px;          /* Separación entre imagen y título */
+    display: block;               /* Evita espacio extra debajo */
+    object-fit: contain;           /* Se ajusta dentro del contenedor sin recortar */
+    background-color: #c2d1ef;     /* Fondo visible si la imagen no ocupa todo */
 }
 
 .news-card h3 {

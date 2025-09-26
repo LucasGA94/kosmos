@@ -49,25 +49,38 @@ def neos():
 # --------------------
 # Noticias NASA (Image/Video Library API)
 # --------------------
+# --------------------
+# Noticias NASA (Image/Video Library API)
+# --------------------
 @app.route("/news", endpoint="news")
 def news():
     news_data = []
     try:
+        # Llamada a la API de imágenes de NASA
         r = requests.get("https://images-api.nasa.gov/search?q=news&media_type=image", timeout=10)
         r.raise_for_status()
-        items = r.json().get("collection", {}).get("items", [])[:5]
+        items = r.json().get("collection", {}).get("items", [])[:5]  # Tomamos solo las 5 primeras noticias
+
         for item in items:
-            data = item.get("data", [{}])[0]
+            data = item.get("data", [{}])[0]             # Información de la noticia
+            links = item.get("links", [{}])              # Posibles imágenes asociadas
+            image_url = links[0].get("href") if links else ""  # URL de la imagen (si existe)
             nasa_id = data.get("nasa_id", "")
             url = f"https://images.nasa.gov/details/{nasa_id}" if nasa_id else "#"
+
+            # Construimos el diccionario de la noticia con imagen
             news_data.append({
                 "title": data.get("title", "Sin título"),
                 "description": data.get("description", ""),
                 "url": url,
+                "image": image_url,                   # <-- Nueva línea para la imagen
                 "date": data.get("date_created", "")
             })
     except requests.RequestException:
+        # En caso de fallo de la API, devolvemos lista vacía
         pass
+
+    # Renderizamos la plantilla pasando la lista de noticias
     return render_template("news.html", news=news_data)
 
 # --------------------

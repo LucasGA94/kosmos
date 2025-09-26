@@ -6,11 +6,16 @@
     {% if news %}
         {% for item in news %}
             <div class="news-card">
-                <h3>{{ item.title }}</h3>
-                <p>{{ item.description }}</p>
-                <a href="{{ item.url }}" target="_blank">Leer más</a>
-                <p><small>{{ item.date }}</small></p>
-            </div>
+    {% if item.image %}
+        <div class="news-image-container">
+            <img src="{{ item.image }}" alt="{{ item.title }}">
+        </div>
+    {% endif %}
+    <h3>{{ item.title }}</h3>
+    <p>{{ item.description }}</p>
+    <a href="{{ item.url }}" target="_blank">Leer más</a>
+    <p><small>{{ item.date }}</small></p>
+</div>
         {% endfor %}
     {% else %}
         <p>No se pudieron cargar las noticias.</p>
