@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Kósmos: Beyond this Realm</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+<body>
+    <header>
+        <h1>Kósmos: Beyond this Realm</h1>
+        <nav>
+            <ul>
+                <li><a href="{{ url_for('neos') }}">Buscar NEOs</a></li>
+                <li><a href="{{ url_for('news') }}">Noticias NASA</a></li>
+                <li><a href="{{ url_for('apod') }}">Foto del día</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section id="apod" class="apod">
+    <h2>Foto del día (APOD)</h2>
+    {% if apod %}
+        <h3>{{ apod.title }}</h3>
+        {% if apod.media_type == "image" %}
+            <img src="{{ apod.url }}" alt="{{ apod.title }}">
+        {% else %}
+            <a href="{{ apod.url }}" target="_blank">Ver contenido</a>
+        {% endif %}
+        <p>{{ apod.explanation }}</p>
+    {% else %}
+        <p>No se pudo cargar la foto del día.</p>
+    {% endif %}
+</section>
+{% endblock %}

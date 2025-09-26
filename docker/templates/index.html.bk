@@ -84,12 +84,13 @@
 </head>
 <body>
     <header>
-        <h1>Consulta NEO (NASA)</h1>
+        <h1>Kósmos: Beyond this Realm</h1>
+        <h2>Consulta NEO (NASA)</h2>
     </header>
     <main>
         <form method="post">
-            <label for="date">Fecha (YYYY-MM-DD):</label>
-            <input type="text" id="date" name="date" value="{{ query_date }}" placeholder="2025-09-23">
+            <label for="date">Fecha (Año-Mes-Día):</label>
+            <input type="date" id="date" name="date" value="{{ query_date }}" placeholder="2025-09-23">
             <button type="submit">Buscar</button>
         </form>
 

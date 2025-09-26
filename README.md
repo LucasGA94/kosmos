@@ -12,3 +12,5 @@ Proyecto de ejemplo que:
 2. Copia el archivo `.env.dev` a `.env` si quieres:
    ```bash
    cp .env.dev .env
+
+#FLASK_ENV=development APP_PORT=8000 python3 app.py
