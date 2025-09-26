@@ -49,9 +49,6 @@ def neos():
 # --------------------
 # Noticias NASA (Image/Video Library API)
 # --------------------
-# --------------------
-# Noticias NASA (Image/Video Library API)
-# --------------------
 @app.route("/news", endpoint="news")
 def news():
     news_data = []
