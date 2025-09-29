@@ -5,7 +5,7 @@
     <h2>Consulta NEOs</h2>
     <form method="post" action="/neos">
         <label for="date">Fecha:</label>
-        <input type="date" id="date" name="date" value="{{ query_date }}" placeholder="2025-09-23">
+        <input type="date" id="date" name="date" value="{{ query_date or today }}" placeholder="2025-09-23">
         <button type="submit">Buscar</button>
     </form>
 

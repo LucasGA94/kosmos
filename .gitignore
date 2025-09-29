@@ -7,4 +7,6 @@ dist/
 build/
 *.egg-info
 docker/*/.pyc
-*.log
+*.log.DS_Store
+docker/.DS_Store
+docker/static/.DS_Store
