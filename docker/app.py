@@ -23,7 +23,7 @@ def validate_date(date_str):
         return False
 
 # --------------------
-# Página principal / NEOs
+# Página principal / Búsqueda de NEOs
 # --------------------
 @app.route("/", methods=["GET", "POST"])
 @app.route("/neos", methods=["GET", "POST"], endpoint="neos")
