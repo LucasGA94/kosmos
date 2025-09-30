@@ -34,35 +34,4 @@
         <p>No se pudieron cargar las noticias.</p>
     {% endif %}
 </section>
-
-<style>
-    .pagination {
-        display: flex;
-        justify-content: center;
-        gap: 10px;
-        margin-top: 20px;
-    }
-
-    .pagination-link {
-        display: inline-block;
-        padding: 6px 12px;
-        border-radius: 5px;
-        background-color: #5c79a0; /* Color de fondo consistente con botones */
-        color: white;
-        text-decoration: none;
-        font-size: 1em;
-        transition: background-color 0.2s, transform 0.2s;
-    }
-
-    .pagination-link:hover {
-        background-color: #4a6274; /* Color hover consistente */
-        transform: scale(1.03);
-    }
-
-    .pagination-link.active {
-        background-color: #4a6274; /* Color para página actual */
-        cursor: default;
-        font-weight: bold;
-    }
-</style>
 {% endblock %}
