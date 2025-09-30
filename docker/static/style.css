@@ -220,6 +220,28 @@ section > ul > li ul li:hover {
     background-color: var(--background-color); /* Fondo mientras carga la imagen */
 }
 
+/* ==================== CENTRADO EXCLUSIVO TÍTULO, FORMULARIO Y RESULTADOS ==================== */
+#neos > h2,
+#neos > form,
+#neos > h3 {
+    display: block;           /* asegura que sean bloques */
+    margin-left: auto;        /* centra horizontalmente */
+    margin-right: auto;
+    text-align: center;       /* centra el contenido textual */
+}
+
+#neos > form {
+    display: flex !important;       /* fila de label + input + botón */
+    justify-content: center !important;  /* centra horizontalmente */
+    align-items: center !important;      /* alinea verticalmente */
+    gap: 10px !important;               /* separación entre elementos */
+    flex-wrap: wrap !important;         /* adaptable en móviles */
+}
+
+#neos > form label {
+    margin-right: 5px !important;      /* espacio entre label y input */
+}
+
 /* Contenedor para el texto de la noticia */
 .news-card > div { 
     padding: 25px;
@@ -275,6 +297,19 @@ section > ul > li ul li:hover {
     color: white;
     cursor: default;
     font-weight: bold;
+}
+
+.news-card {
+    background-color: var(--card-background);
+    margin-bottom: 25px;
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+    border: 1px solid #e5e5e5;
+    transition: transform 0.2s, box-shadow 0.2s;
+
+    /* NUEVO: padding interno para separar texto del borde */
+    padding: 20px;
+    box-sizing: border-box; /* asegura que el padding no cambie el tamaño de la tarjeta */
 }
 
 /* ==================== APOD (Foto del día) ==================== */
