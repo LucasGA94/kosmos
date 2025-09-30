@@ -1,229 +1,306 @@
+/* ==================== VARIABLES Y ESTILOS GLOBALES ==================== */
+:root {
+    --background-color: #f5f5f7; /* Gris claro de fondo, estilo Apple */
+    --card-background: #ffffff;   /* Blanco para las tarjetas y elementos */
+    --text-color: #1d1d1f;        /* Negro/gris oscuro para texto */
+    --text-color-light: #6e6e73;  /* Gris más claro para texto secundario */
+    --accent-color: #007aff;      /* Azul vibrante de Apple */
+    --accent-color-hover: #0071e3;/* Azul más oscuro para hover */
+    --border-color: #d2d2d7;      /* Borde sutil */
+    --error-color: #ff3b30;       /* Rojo de error de Apple */
+    --border-radius-sm: 8px;
+    --border-radius-md: 16px;      /* Bordes más redondeados para las tarjetas */
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    margin: 0;
+    line-height: 1.6;
+}
+
 /* ==================== HEADER Y TÍTULO ==================== */
 header {
-    background-color: #1b263b;   /* Fondo del header */
-    padding: 10px;               /* Espacio interno */
-    display: flex;               /* Activamos flexbox */
-    flex-direction: column;      /* Coloca h1 y nav en columna */
-    align-items: center;         /* Centra horizontalmente todos los hijos */
-    position: sticky;            /* Fija el header al hacer scroll */
+    background-color: rgba(255, 255, 255, 0.8);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px); /* Compatibilidad con Safari */
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: sticky;
     top: 0;
     z-index: 1000;
-    border-radius: 15px;         /* Bordes redondeados */
+    border-bottom: 1px solid var(--border-color);
+    width: 100%;
 }
 
 header h1 {
-    margin: 0;                   /* Elimina márgenes predeterminados */
-    margin-bottom: 15px;        /* Espacio entre título y menú */
-    text-align: center;          /* Centra el texto */
-    font-size: 2em;              /* Tamaño del título */
-    color: #f0f0f0;              /* Color del texto */
+    margin: 0;
+    margin-bottom: 15px;
+    font-size: 2.2em;
+    font-weight: 600;
+    color: var(--text-color);
+    text-align: center;
 }
 
 /* ==================== MENÚ HORIZONTAL ==================== */
-/* Convierte la lista de enlaces en un menú horizontal */
 nav ul {
-    list-style: none;          /* Quita los bullets */
-    display: flex;             /* Muestra los items en horizontal */
-    justify-content: center;   /* Centra horizontalmente el menú */
-    gap: 20px;                 /* Separación entre botones */
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap; /* Para que el menú se adapte en pantallas pequeñas */
+    gap: 15px 25px;
     padding: 0;
     margin: 0;
 }
 
-/* Asegura que cada item se vea horizontalmente */
 nav ul li {
     display: inline-block;
 }
 
-/* Estilo de los botones del menú */
 nav ul li a {
-    display: inline-block;           /* Para que el padding funcione */
-    padding: 8px 12px;               /* Espacio dentro del botón */
-    color: #ffffff;                   /* Color del texto */
-    background-color: #1b263b;       /* Color de fondo del botón */
-    border-radius: 5px;               /* Bordes redondeados */
-    text-decoration: none;            /* Quita subrayado */
-    font-weight: bold;                /* Texto en negrita */
-    font-size: 0.9em;                 /* Tamaño del texto */
-    transition: background-color 0.2s, color 0.2s, transform 0.2s; /* Animaciones suaves */
-    border: none;                     /* Quita bordes predeterminados */
-    outline: none;                    /* Quita outline azul */
-    box-shadow: none;                 /* Quita sombra de foco */
+    display: inline-block;
+    padding: 8px 12px;
+    color: var(--text-color-light);
+    background-color: transparent;
+    border-radius: var(--border-radius-sm);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 1em;
+    transition: color 0.3s, background-color 0.3s;
+    border: none;
+    outline: none;
+    box-shadow: none;
 }
 
-/* Efecto hover de los botones del menú */
 nav ul li a:hover {
-    background-color: #000000;       /* Cambia el fondo al pasar el cursor */
-    color: #ffffff;                  /* Mantiene el texto en blanco */
-    transform: scale(1.05);          /* Ligero efecto de zoom */
+    color: var(--accent-color);
+    background-color: rgba(0, 122, 255, 0.1);
 }
 
 /* ==================== CONTENIDO PRINCIPAL ==================== */
 main {
-    padding: 20px;                   /* Espacio alrededor del contenido */
-    max-width: 900px;                /* Ancho máximo centrado */
-    margin: auto;                    /* Centra horizontalmente */
+    padding: 40px 20px;
+    max-width: 900px;
+    margin: auto;
 }
 
 section {
-    margin-bottom: 50px;             /* Separación entre secciones */
+    margin-bottom: 60px;
 }
 
-/* Estilos para formularios */
+/* ==================== FORMULARIOS Y BOTONES ==================== */
 form {
-    display: flex;               /* Mantiene los elementos en línea */
-    flex-wrap: wrap;             /* Permite que bajen de línea si no caben */
-    gap: 10px;                   /* Espacio entre input y botón */
-    margin-bottom: 20px;         /* Espacio debajo del formulario */
-    justify-content: flex-start; /* Opcional: alinea a la izquierda */
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+    align-items: center;
 }
 
 form label {
-    font-weight: bold;           /* Etiqueta en negrita */
-    margin-right: 5px;           /* Espacio entre etiqueta e input */
-    align-self: center;          /* Centra verticalmente con el input */
+    font-weight: 500;
+    color: var(--text-color);
+    margin-right: -5px;
 }
 
 input[type="date"] {
-    width: 150px;                /* Ancho fijo más estrecho */
-    padding: 6px 8px;            /* Espacio interno compacto */
-    border-radius: 5px;          /* Bordes redondeados */
-    border: 1px solid #ccc;      /* Borde ligero para visibilidad */
-    font-size: 1em;              
+    background-color: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    padding: 10px 12px;
+    font-size: 1em;
+    font-family: inherit;
+    width: 180px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+input[type="date"]:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.25);
 }
 
 button {
-    padding: 6px 12px;           /* Tamaño proporcional al input */
-    border-radius: 5px;          
-    border: none;                
-    background-color: #5c79a0;   /* Color de fondo */
-    color: white;                
-    cursor: pointer;             
-    font-size: 1em;              
-    transition: background-color 0.2s, transform 0.2s; /* Efecto hover */
-}
-
-button:hover {
-    background-color: #4a6274;   /* Fondo al pasar el cursor */
-    transform: scale(1.03);      /* Ligero zoom */
-}
-
-/* Botones del formulario */
-button {
-    padding: 8px 16px;
-    border-radius: 5px;
+    padding: 10px 20px;
+    border-radius: var(--border-radius-sm);
     border: none;
-    background-color: #5c79a0;       /* Color de fondo */
-    color: white;                    /* Color del texto */
+    background-color: var(--accent-color);
+    color: white;
     cursor: pointer;
     font-size: 1em;
+    font-weight: 500;
     transition: background-color 0.2s, transform 0.2s;
 }
 
 button:hover {
-    background-color: #4a6274;       /* Color al pasar el cursor */
-    transform: scale(1.03);          /* Ligero zoom */
+    background-color: var(--accent-color-hover);
+    transform: scale(1.03);
 }
 
-/* Mensajes de error */
+/* ==================== MENSAJES DE ERROR ==================== */
 .error {
-    color: #ff6b6b;
-    font-weight: bold;
+    color: var(--error-color);
+    font-weight: 500;
+    background-color: rgba(255, 59, 48, 0.1);
+    padding: 12px 15px;
+    border-radius: var(--border-radius-sm);
     margin-bottom: 20px;
 }
 
-/* ==================== LISTAS ==================== */
-ul {
-    list-style: none;               /* Quita bullets generales */
-    padding-left: 0;
+/* ==================== LISTAS (Resultados NEOs) ==================== */
+/* Se aplica a los <li> que son contenedores principales de información */
+section > ul > li {
+    background-color: var(--card-background);
+    margin-bottom: 12px;
+    padding: 20px;
+    border-radius: var(--border-radius-md);
+    border: 1px solid #e5e5e5;
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
-li {
-    background-color: #c2d1ef;      /* Color de fondo de cada item */
-    margin-bottom: 10px;
-    padding: 10px;
-    border-radius: 5px;
+section > ul > li:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
 }
 
-li ul {
-    margin-top: 5px;
-    padding-left: 15px;
+/* Estilos para listas anidadas (detalles dentro de cada resultado) */
+section > ul > li ul {
+    margin-top: 10px;
+    padding-left: 0; /* <--- Cambiamos el padding para alinear el texto */
+    list-style-type: none; /* <--- Esta línea elimina el punto */
+    color: var(--text-color-light);
 }
 
-li ul li {
-    background-color: transparent;   /* Items anidados transparentes */
-    margin-bottom: 0;
+section > ul > li ul li {
+    background-color: transparent;
+    margin-bottom: 5px;
     padding: 0;
+    border: none;
+    box-shadow: none;
+    list-style-type: inherit; /* Hereda el estilo de la lista padre */
+}
+
+/* Anulamos el efecto hover para los items de la sublista */
+section > ul > li ul li:hover {
+    transform: none;
+    box-shadow: none;
 }
 
 .danger {
-    color: #ff6b6b;
+    color: var(--error-color);
     font-weight: bold;
 }
 
-/* ==================== NEWS ==================== */
+/* ==================== NEWS (Tarjetas de Noticias) ==================== */
+.news-card {
+    background-color: var(--card-background);
+    margin-bottom: 25px;
+    border-radius: var(--border-radius-md);
+    overflow: hidden; /* Asegura que la imagen respete el borde redondeado */
+    border: 1px solid #e5e5e5;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.news-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow);
+}
+
 .news-card img {
-    width: 100%;                  /* Ocupa todo el ancho de la card */
-    max-width: 100%;              /* Nunca más ancha que el contenedor */
-    height: auto;                 /* Mantiene proporción */
-    max-height: 300px;            /* Limita altura máxima (opcional) */
-    border-radius: 8px 8px 0 0;   /* Bordes redondeados solo arriba */
-    margin-bottom: 10px;          /* Separación entre imagen y título */
-    display: block;               /* Evita espacio extra debajo */
-    object-fit: contain;           /* Se ajusta dentro del contenedor sin recortar */
-    background-color: #c2d1ef;     /* Fondo visible si la imagen no ocupa todo */
+    width: 100%;
+    height: auto;
+    max-height: 350px;
+    display: block;
+    object-fit: cover;
+    background-color: var(--background-color); /* Fondo mientras carga la imagen */
+}
+
+/* Contenedor para el texto de la noticia */
+.news-card > div { 
+    padding: 25px;
 }
 
 .news-card h3 {
     margin: 0 0 10px 0;
+    font-size: 1.4em;
+    font-weight: 600;
 }
 
 .news-card a {
-    color: #2d03ff;
+    color: var(--accent-color);
     text-decoration: none;
-    font-weight: bold;
+    font-weight: 500;
 }
 
 .news-card a:hover {
     text-decoration: underline;
 }
 
+/* ==================== PAGINACIÓN ==================== */
 .pagination {
     display: flex;
     justify-content: center;
     gap: 10px;
-    margin-top: 20px;
+    margin-top: 30px;
 }
 
 .pagination-link {
     display: inline-block;
-    padding: 6px 12px;
-    border-radius: 5px;
-    background-color: #5c79a0; /* Color de fondo consistente con botones */
-    color: white;
+    padding: 8px 16px;
+    border-radius: var(--border-radius-sm);
+    background-color: var(--card-background);
+    color: var(--accent-color);
     text-decoration: none;
     font-size: 1em;
-    transition: background-color 0.2s, transform 0.2s;
+    font-weight: 500;
+    border: 1px solid var(--border-color);
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
 }
 
 .pagination-link:hover {
-    background-color: #4a6274; /* Color hover consistente */
-    transform: scale(1.03);
+    background-color: var(--accent-color);
+    color: white;
+    border-color: var(--accent-color);
+    transform: scale(1.05);
 }
 
 .pagination-link.active {
-    background-color: #4a6274; /* Color para página actual */
+    background-color: var(--accent-color);
+    border-color: var(--accent-color);
+    color: white;
     cursor: default;
     font-weight: bold;
 }
 
-/* ==================== APOD ==================== */
+/* ==================== APOD (Foto del día) ==================== */
 .apod {
-    text-align: center;             /* Centra la imagen y título */
+    text-align: justify;
+    background-color: var(--card-background);
+    padding: 30px;
+    border-radius: var(--border-radius-md);
+    border: 1px solid #e5e5e5;
 }
 
 .apod img {
-    max-width: 100%;                /* Ajusta al ancho del contenedor */
-    border-radius: 10px;            /* Bordes redondeados */
-    margin-top: 15px;
+    max-width: 100%;
+    border-radius: var(--border-radius-sm);
+    margin-top: 20px;
+}
+
+.apod h2 {
+    font-size: 1.8em;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.apod p {
+    font-size: 1.1em;
+    color: var(--text-color-light);
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
 }
