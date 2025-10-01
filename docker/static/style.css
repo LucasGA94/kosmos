@@ -217,7 +217,10 @@ section > ul > li ul li:hover {
     max-height: 350px;
     display: block;
     object-fit: cover;
-    background-color: var(--background-color); /* Fondo mientras carga la imagen */
+    background-color: var(--background-color);
+
+    /* 👇 Añadido para esquinas redondeadas */
+    border-radius: var(--border-radius-sm);
 }
 
 /* ==================== CENTRADO EXCLUSIVO TÍTULO, FORMULARIO Y RESULTADOS ==================== */
