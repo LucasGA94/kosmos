@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section id="cosmic">
+    <h2>Cosmic Events</h2>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% elif apod_data %}
+        {% for item in apod_data %}
+            <div class="news-card">
+                <img src="{{ item.url }}" alt="{{ item.title }}">
+                <div>
+                    <h3>{{ item.title }}</h3>
+                    <p>{{ item.explanation }}</p>
+                    <p>{{ item.date }}</p>
+                </div>
+            </div>
+        {% endfor %}
+        
+        <div class="pagination">
+            {% for page in page_range %}
+                <a href="{{ url_for('cosmic', page=page) }}" 
+                   class="pagination-link {% if page == current_page %}active{% endif %}">
+                    {{ page }}
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>Failed to load cosmic events.</p>
+    {% endif %}
+</section>
+{% endblock %}

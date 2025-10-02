@@ -2,7 +2,7 @@
 
 {% block content %}
 <section id="news">
-    <h2>Noticias NASA</h2>
+    <h2>NASA News</h2>
     {% if error %}
         <p class="error">{{ error }}</p>
     {% elif news %}
@@ -15,7 +15,7 @@
                 {% endif %}
                 <h3>{{ item.title }}</h3>
                 <p>{{ item.description }}</p>
-                <a href="{{ item.url }}" target="_blank">Leer más</a>
+                <a href="{{ item.url }}" target="_blank">Read More</a>
                 <p><small>{{ item.date }}</small></p>
             </div>
         {% endfor %}
@@ -31,7 +31,7 @@
             </div>
         {% endif %}
     {% else %}
-        <p>No se pudieron cargar las noticias.</p>
+        <p>Failed to load news articles.</p>
     {% endif %}
 </section>
 {% endblock %}

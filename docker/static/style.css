@@ -81,6 +81,12 @@ nav ul li a:hover {
     background-color: rgba(0, 122, 255, 0.1);
 }
 
+nav ul li a.active {
+    color: var(--accent-color);
+    background-color: rgba(0, 122, 255, 0.2);
+    font-weight: 600;
+}
+
 /* ==================== CONTENIDO PRINCIPAL ==================== */
 main {
     padding: 40px 20px;
@@ -152,7 +158,6 @@ button:hover {
 }
 
 /* ==================== LISTAS (Resultados NEOs) ==================== */
-/* Se aplica a los <li> que son contenedores principales de información */
 section > ul > li {
     background-color: var(--card-background);
     margin-bottom: 12px;
@@ -168,11 +173,10 @@ section > ul > li:hover {
     box-shadow: var(--shadow);
 }
 
-/* Estilos para listas anidadas (detalles dentro de cada resultado) */
 section > ul > li ul {
     margin-top: 10px;
-    padding-left: 0; /* <--- Cambiamos el padding para alinear el texto */
-    list-style-type: none; /* <--- Esta línea elimina el punto */
+    padding-left: 0;
+    list-style-type: none;
     color: var(--text-color-light);
 }
 
@@ -182,10 +186,9 @@ section > ul > li ul li {
     padding: 0;
     border: none;
     box-shadow: none;
-    list-style-type: inherit; /* Hereda el estilo de la lista padre */
+    list-style-type: inherit;
 }
 
-/* Anulamos el efecto hover para los items de la sublista */
 section > ul > li ul li:hover {
     transform: none;
     box-shadow: none;
@@ -201,9 +204,11 @@ section > ul > li ul li:hover {
     background-color: var(--card-background);
     margin-bottom: 25px;
     border-radius: var(--border-radius-md);
-    overflow: hidden; /* Asegura que la imagen respete el borde redondeado */
+    overflow: hidden;
     border: 1px solid #e5e5e5;
     transition: transform 0.2s, box-shadow 0.2s;
+    padding: 20px;
+    box-sizing: border-box;
 }
 
 .news-card:hover {
@@ -218,35 +223,35 @@ section > ul > li ul li:hover {
     display: block;
     object-fit: cover;
     background-color: var(--background-color);
-
-    /* 👇 Añadido para esquinas redondeadas */
     border-radius: var(--border-radius-sm);
 }
 
 /* ==================== CENTRADO EXCLUSIVO TÍTULO, FORMULARIO Y RESULTADOS ==================== */
 #neos > h2,
 #neos > form,
-#neos > h3 {
-    display: block;           /* asegura que sean bloques */
-    margin-left: auto;        /* centra horizontalmente */
+#neos > h3,
+#space-weather > h2,
+#space-weather > h3,
+#cosmic > h2 {
+    display: block;
+    margin-left: auto;
     margin-right: auto;
-    text-align: center;       /* centra el contenido textual */
+    text-align: center;
 }
 
 #neos > form {
-    display: flex !important;       /* fila de label + input + botón */
-    justify-content: center !important;  /* centra horizontalmente */
-    align-items: center !important;      /* alinea verticalmente */
-    gap: 10px !important;               /* separación entre elementos */
-    flex-wrap: wrap !important;         /* adaptable en móviles */
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
 }
 
 #neos > form label {
-    margin-right: 5px !important;      /* espacio entre label y input */
+    margin-right: 5px !important;
 }
 
-/* Contenedor para el texto de la noticia */
-.news-card > div { 
+.news-card > div {
     padding: 25px;
 }
 
@@ -300,19 +305,6 @@ section > ul > li ul li:hover {
     color: white;
     cursor: default;
     font-weight: bold;
-}
-
-.news-card {
-    background-color: var(--card-background);
-    margin-bottom: 25px;
-    border-radius: var(--border-radius-md);
-    overflow: hidden;
-    border: 1px solid #e5e5e5;
-    transition: transform 0.2s, box-shadow 0.2s;
-
-    /* NUEVO: padding interno para separar texto del borde */
-    padding: 20px;
-    box-sizing: border-box; /* asegura que el padding no cambie el tamaño de la tarjeta */
 }
 
 /* ==================== APOD (Foto del día) ==================== */

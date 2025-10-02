@@ -2,11 +2,11 @@
 
 {% block content %}
 <section id="neos">
-    <h2>Consulta NEOs</h2>
+    <h2>NEOs Query</h2>
     <form method="post" action="/neos">
-        <label for="date">Fecha:</label>
+        <label for="date">Date:</label>
         <input type="date" id="date" name="date" value="{{ query_date or today }}" placeholder="2025-09-23">
-        <button type="submit">Buscar</button>
+        <button type="submit">Search</button>
     </form>
 
     {% if error %}
@@ -14,24 +14,24 @@
     {% endif %}
 
     {% if results %}
-        <h3>Resultados ({{ results|length }})</h3>
+        <h3>Results ({{ results|length }})</h3>
         <ul>
         {% for obj in results %}
             <li>
                 <strong>{{ obj.name }}</strong>
                 <ul>
-                    <li>Diámetro máximo estimado (m): {{ obj.estimated_diameter.meters.estimated_diameter_max | round(2) }}</li>
-                    <li>Potencialmente peligroso: 
+                    <li>Estimated maximum diameter (m): {{ obj.estimated_diameter.meters.estimated_diameter_max | round(2) }}</li>
+                    <li>Potentially hazardous:
                         {% if obj.is_potentially_hazardous_asteroid %}
-                            <span class="danger">Sí</span>
+                            <span class="danger">Yes</span>
                         {% else %}
                             No
                         {% endif %}
                     </li>
-                    <li>Fechas de aproximación:
+                    <li>Close approach dates:
                         <ul>
                             {% for approach in obj.close_approach_data %}
-                                <li>{{ approach.close_approach_date }} - Distancia: {{ approach.miss_distance.kilometers }} km</li>
+                                <li>{{ approach.close_approach_date }} - Distance: {{ approach.miss_distance.kilometers }} km</li>
                             {% endfor %}
                         </ul>
                     </li>

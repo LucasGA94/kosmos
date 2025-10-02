@@ -11,9 +11,11 @@
         <h1>Kósmos - Beyond this Realm</h1>
         <nav>
             <ul>
-                <li><a href="{{ url_for('neos') }}">Buscar NEOs</a></li>
-                <li><a href="{{ url_for('news') }}">Noticias NASA</a></li>
-                <li><a href="{{ url_for('apod') }}">Foto del día</a></li>
+                <li><a href="{{ url_for('neos') }}" class="{% if request.endpoint == 'neos' %}active{% endif %}">Search NEOs</a></li>
+                <li><a href="{{ url_for('space_weather') }}" class="{% if request.endpoint == 'space_weather' %}active{% endif %}">Space Weather</a></li>
+                <li><a href="{{ url_for('cosmic') }}" class="{% if request.endpoint == 'cosmic' %}active{% endif %}">Cosmic Events</a></li>
+                <li><a href="{{ url_for('news') }}" class="{% if request.endpoint == 'news' %}active{% endif %}">NASA News</a></li>
+                <li><a href="{{ url_for('apod') }}" class="{% if request.endpoint == 'apod' %}active{% endif %}">Photo of the Day</a></li>
             </ul>
         </nav>
     </header>
