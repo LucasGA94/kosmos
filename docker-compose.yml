@@ -7,3 +7,10 @@ services:
     ports:
       - "8000:8000"
     restart: unless-stopped
+    depends_on:
+      - kosmos_postgres
+    networks:
+      - kosmos_network
+networks:
+  kosmos_network:
+    external: true
