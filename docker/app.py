@@ -6,6 +6,8 @@ from datetime import datetime, timedelta
 import math
 import logging
 from dotenv import load_dotenv
+from tenacity import retry, stop_after_attempt, wait_fixed, retry_if_exception_type
+from sqlalchemy.exc import OperationalError
 
 # Cargar variables de entorno desde .env
 load_dotenv()
@@ -17,7 +19,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Configuración de la base de datos
-app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'postgresql://kosmos_app_user:secure_app_password@kosmos_postgres:5432/kosmos_app')
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'postgresql://kosmos_app_user:secure_app_password@postgres:5432/kosmos_app')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
@@ -64,16 +66,31 @@ class NeoObject(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(255))
     date = db.Column(db.Date)
-    diameter_min = db.Column(db.Float)
-    diameter_max = db.Column(db.Float)
+    diameter_min_meters = db.Column(db.Float)  # Cambiado a metros
+    diameter_max_meters = db.Column(db.Float)  # Cambiado a metros
     is_hazardous = db.Column(db.Boolean)
     velocity = db.Column(db.Float)
     miss_distance = db.Column(db.Float)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-# Crear las tablas al iniciar la aplicación
-with app.app_context():
-    db.create_all()
+# Función para inicializar la base de datos con reintentos
+@retry(stop=stop_after_attempt(5), wait=wait_fixed(5), retry=retry_if_exception_type(OperationalError))
+def init_db():
+    try:
+        with app.app_context():
+            logger.info("Intentando conectar a la base de datos y crear tablas...")
+            db.create_all()
+            logger.info("Tablas creadas exitosamente o ya existían.")
+    except OperationalError as e:
+        logger.error(f"Error al conectar a la base de datos: {e}")
+        raise
+
+# Ejecutar inicialización con reintentos
+try:
+    init_db()
+except Exception as e:
+    logger.error(f"Fallo al inicializar la base de datos después de reintentos: {e}")
+    raise
 
 # Leer la API key
 NASA_API_KEY = os.getenv("NASA_API_KEY")
@@ -96,7 +113,7 @@ def format_date(date_str):
         if "T" in date_str:
             date_str = date_str.split("T")[0]
         date_obj = datetime.strptime(date_str, "%Y-%m-%d")
-        return date_obj.strftime("%d-%m-%YYY")
+        return date_obj.strftime("%d-%m-%Y")
     except (ValueError, TypeError):
         return date_str
 
@@ -110,11 +127,12 @@ def neos():
 
     try:
         cache_expiry = datetime.utcnow() - timedelta(hours=24)
+        logger.info(f"Verificando caché para NEOs con expiry: {cache_expiry}")
         if request.method == "POST":
             date = request.form.get("date", "").strip()
             query_date = date
             if not validate_date(date):
-                error = "Error. Usa el formato: DD-MM-AAAA"
+                error = "Error. Usa el formato: AAAA-MM-DD"
             else:
                 try:
                     date_obj = datetime.strptime(date, "%Y-%m-%d").date()
@@ -124,13 +142,13 @@ def neos():
                     ).all()
                     
                     if cached_neos:
-                        logger.info(f"Using cached NEO data for {date}: {len(cached_neos)} objects")
+                        logger.info(f"Usando datos de caché para NEOs en {date}: {len(cached_neos)} objetos")
                         results = [{
                             "name": neo.name,
                             "estimated_diameter": {
-                                "kilometers": {
-                                    "estimated_diameter_min": neo.diameter_min,
-                                    "estimated_diameter_max": neo.diameter_max
+                                "meters": {
+                                    "estimated_diameter_min": neo.diameter_min_meters,
+                                    "estimated_diameter_max": neo.diameter_max_meters
                                 }
                             },
                             "is_potentially_hazardous_asteroid": neo.is_hazardous,
@@ -141,6 +159,7 @@ def neos():
                             }]
                         } for neo in cached_neos]
                     else:
+                        logger.info(f"No hay caché para {date}, consultando API de la NASA")
                         params = {"start_date": date, "end_date": date, "api_key": NASA_API_KEY}
                         r = requests.get(NASA_NEO_URL, params=params, timeout=10)
                         r.raise_for_status()
@@ -154,20 +173,21 @@ def neos():
                                 new_neo = NeoObject(
                                     name=item.get("name"),
                                     date=date_obj,
-                                    diameter_min=item.get("estimated_diameter", {}).get("kilometers", {}).get("estimated_diameter_min", 0.0),
-                                    diameter_max=item.get("estimated_diameter", {}).get("kilometers", {}).get("estimated_diameter_max", 0.0),
+                                    diameter_min_meters=item.get("estimated_diameter", {}).get("meters", {}).get("estimated_diameter_min", 0.0),
+                                    diameter_max_meters=item.get("estimated_diameter", {}).get("meters", {}).get("estimated_diameter_max", 0.0),
                                     is_hazardous=item.get("is_potentially_hazardous_asteroid", False),
                                     velocity=float(close_approach.get("relative_velocity", {}).get("kilometers_per_second", 0.0)),
                                     miss_distance=float(close_approach.get("miss_distance", {}).get("kilometers", 0.0))
                                 )
                                 db.session.add(new_neo)
                         db.session.commit()
+                        logger.info(f"Datos de NEOs para {date} guardados en la base de datos")
                 except requests.RequestException as e:
                     error = f"Error al consultar la API de la NASA: {e}"
-                    logger.error(f"NEO API error: {e}")
+                    logger.error(f"Error en la API de NEOs: {e}")
                 except Exception as e:
                     error = f"Error inesperado: {e}"
-                    logger.error(f"Unexpected error in /neos: {e}")
+                    logger.error(f"Error inesperado en /neos: {e}")
                     db.session.rollback()
         else:
             date_obj = datetime.now().date()
@@ -177,13 +197,13 @@ def neos():
             ).all()
             
             if cached_neos:
-                logger.info(f"Using cached NEO data for {today}: {len(cached_neos)} objects")
+                logger.info(f"Usando datos de caché para NEOs en {today}: {len(cached_neos)} objetos")
                 results = [{
                     "name": neo.name,
                     "estimated_diameter": {
-                        "kilometers": {
-                            "estimated_diameter_min": neo.diameter_min,
-                            "estimated_diameter_max": neo.diameter_max
+                        "meters": {
+                            "estimated_diameter_min": neo.diameter_min_meters,
+                            "estimated_diameter_max": neo.diameter_max_meters
                         }
                     },
                     "is_potentially_hazardous_asteroid": neo.is_hazardous,
@@ -194,6 +214,7 @@ def neos():
                     }]
                 } for neo in cached_neos]
             else:
+                logger.info(f"No hay caché para {today}, consultando API de la NASA")
                 params = {"start_date": today, "end_date": today, "api_key": NASA_API_KEY}
                 r = requests.get(NASA_NEO_URL, params=params, timeout=10)
                 r.raise_for_status()
@@ -207,19 +228,20 @@ def neos():
                         new_neo = NeoObject(
                             name=item.get("name"),
                             date=date_obj,
-                            diameter_min=item.get("estimated_diameter", {}).get("kilometers", {}).get("estimated_diameter_min", 0.0),
-                            diameter_max=item.get("estimated_diameter", {}).get("kilometers", {}).get("estimated_diameter_max", 0.0),
+                            diameter_min_meters=item.get("estimated_diameter", {}).get("meters", {}).get("estimated_diameter_min", 0.0),
+                            diameter_max_meters=item.get("estimated_diameter", {}).get("meters", {}).get("estimated_diameter_max", 0.0),
                             is_hazardous=item.get("is_potentially_hazardous_asteroid", False),
                             velocity=float(close_approach.get("relative_velocity", {}).get("kilometers_per_second", 0.0)),
                             miss_distance=float(close_approach.get("miss_distance", {}).get("kilometers", 0.0))
                         )
                         db.session.add(new_neo)
                 db.session.commit()
+                logger.info(f"Datos de NEOs para {today} guardados en la base de datos")
                 query_date = today
 
     except Exception as e:
         error = f"Error inesperado: {e}"
-        logger.error(f"Unexpected error in /neos: {e}")
+        logger.error(f"Error inesperado en /neos: {e}")
         db.session.rollback()
 
     return render_template("neos.html", results=results, error=error, query_date=query_date, today=today)
@@ -232,10 +254,11 @@ def news():
     items_per_page = 10
     try:
         cache_expiry = datetime.utcnow() - timedelta(hours=24)
+        logger.info(f"Verificando caché para noticias con expiry: {cache_expiry}")
         cached_news = NewsImage.query.filter(NewsImage.updated_at >= cache_expiry).order_by(NewsImage.date.desc()).all()
         
         if len(cached_news) >= items_per_page:
-            logger.info(f"Using cached news data: {len(cached_news)} items")
+            logger.info(f"Usando datos de caché para noticias: {len(cached_news)} items")
             news_data = [{
                 "title": item.title,
                 "description": item.description,
@@ -246,6 +269,7 @@ def news():
             total_items = len(cached_news)
             total_pages = max(math.ceil(total_items / items_per_page), 1)
         else:
+            logger.info("No hay suficiente caché para noticias, consultando API de la NASA")
             current_year = datetime.now().year
             params = {
                 "q": "space",
@@ -299,15 +323,16 @@ def news():
                         db.session.add(new_news)
                 
                 db.session.commit()
+                logger.info(f"Datos de noticias para el año {current_year} guardados en la base de datos")
         
         page_range = range(max(1, current_page - 2), min(total_pages + 1, current_page + 3))
 
     except requests.RequestException as e:
         error = f"Error al consultar la API de la NASA: {e}"
-        logger.error(f"News API error: {e}")
+        logger.error(f"Error en la API de noticias: {e}")
     except Exception as e:
         error = f"Error inesperado: {e}"
-        logger.error(f"Unexpected error in /news: {e}")
+        logger.error(f"Error inesperado en /news: {e}")
         db.session.rollback()
 
     return render_template("news.html", news=news_data, error=error, 
@@ -318,11 +343,12 @@ def apod():
     apod_data = None
     try:
         cache_expiry = datetime.utcnow() - timedelta(hours=24)
+        logger.info(f"Verificando caché para APOD con expiry: {cache_expiry}")
         cached_apod = ApodImage.query.filter(ApodImage.updated_at >= cache_expiry, 
                                             ApodImage.date == datetime.now().date()).first()
         
         if cached_apod:
-            logger.info("Using cached APOD data")
+            logger.info("Usando datos de caché para APOD")
             apod_data = {
                 "title": cached_apod.title,
                 "url": cached_apod.url,
@@ -330,6 +356,7 @@ def apod():
                 "explanation": cached_apod.explanation
             }
         else:
+            logger.info("No hay caché para APOD, consultando API de la NASA")
             r = requests.get(NASA_APOD_URL, params={"api_key": NASA_API_KEY}, timeout=10)
             r.raise_for_status()
             apod_data = r.json()
@@ -353,13 +380,17 @@ def apod():
                     )
                     db.session.add(new_apod)
                     db.session.commit()
+                    logger.info(f"Datos de APOD para {date_str} guardados en la base de datos")
         
     except requests.RequestException as e:
         error = f"Error al consultar la API de la NASA: {e}"
-        logger.error(f"APOD API error: {e}")
+        logger.error(f"Error en la API de APOD: {e}")
+        return render_template("apod.html", apod=None, error=error)
     except Exception as e:
-        logger.error(f"Unexpected error in /apod: {e}")
+        error = f"Error inesperado: {e}"
+        logger.error(f"Error inesperado en /apod: {e}")
         db.session.rollback()
+        return render_template("apod.html", apod=None, error=error)
 
     return render_template("apod.html", apod=apod_data)
 
@@ -374,11 +405,12 @@ def space_weather():
 
     try:
         cache_expiry = datetime.utcnow() - timedelta(hours=24)
+        logger.info(f"Verificando caché para CME con expiry: {cache_expiry}")
         cached_cme = CmeEvent.query.filter(CmeEvent.updated_at >= cache_expiry, 
                                           CmeEvent.time >= start_date.date()).order_by(CmeEvent.time.desc()).all()
         
         if len(cached_cme) >= items_per_page:
-            logger.info(f"Using cached CME data: {len(cached_cme)} items")
+            logger.info(f"Usando datos de caché para CME: {len(cached_cme)} items")
             cme_data = [{
                 "time": format_date(item.time.strftime("%Y-%m-%d") if item.time else ""),
                 "speed": item.speed,
@@ -389,6 +421,7 @@ def space_weather():
             total_items = len(cached_cme)
             total_pages = max(math.ceil(total_items / items_per_page), 1)
         else:
+            logger.info("No hay suficiente caché para CME, consultando API de la NASA")
             params = {
                 "startDate": start_date.strftime("%Y-%m-%d"),
                 "endDate": end_date.strftime("%Y-%m-%d"),
@@ -427,6 +460,7 @@ def space_weather():
                     db.session.add(new_cme)
             
             db.session.commit()
+            logger.info(f"Datos de CME para {start_date} a {end_date} guardados en la base de datos")
             
             total_items = len(all_cme_data)
             total_pages = max(math.ceil(total_items / items_per_page), 1)
@@ -443,10 +477,10 @@ def space_weather():
 
     except requests.RequestException as e:
         error = f"Error al consultar la API de la NASA: {e}"
-        logger.error(f"CME API error: {e}")
+        logger.error(f"Error en la API de CME: {e}")
     except Exception as e:
         error = f"Error inesperado: {e}"
-        logger.error(f"Unexpected error in /space-weather: {e}")
+        logger.error(f"Error inesperado en /space-weather: {e}")
         db.session.rollback()
 
     return render_template("space_weather.html", cme_data=cme_data, error=error,
@@ -463,6 +497,7 @@ def cosmic():
 
     try:
         cache_expiry = datetime.utcnow() - timedelta(hours=24)
+        logger.info(f"Verificando caché para APOD (cosmic) con expiry: {cache_expiry}")
         cached_apod = ApodImage.query.filter(
             ApodImage.updated_at >= cache_expiry,
             ApodImage.date >= start_date.date(),
@@ -470,7 +505,7 @@ def cosmic():
         ).order_by(ApodImage.date.desc()).all()
         
         if len(cached_apod) >= items_per_page:
-            logger.info(f"Using cached APOD data: {len(cached_apod)} items")
+            logger.info(f"Usando datos de caché para APOD: {len(cached_apod)} items")
             apod_data = [{
                 "title": item.title,
                 "url": item.url,
@@ -480,6 +515,7 @@ def cosmic():
             total_items = len(cached_apod)
             total_pages = max(math.ceil(total_items / items_per_page), 1)
         else:
+            logger.info("No hay suficiente caché para APOD, consultando API de la NASA")
             params = {
                 "start_date": start_date.strftime("%Y-%m-%d"),
                 "end_date": end_date.strftime("%Y-%m-%d"),
@@ -489,7 +525,7 @@ def cosmic():
             r.raise_for_status()
             data = r.json() if isinstance(r.json(), list) else [r.json()]
             
-            logger.info(f"APOD API response: {len(data)} items")
+            logger.info(f"Respuesta de la API de APOD: {len(data)} items")
             
             all_apod_data = []
             for item in data:
@@ -519,6 +555,7 @@ def cosmic():
                         db.session.add(new_image)
             
             db.session.commit()
+            logger.info(f"Datos de APOD para {start_date} a {end_date} guardados en la base de datos")
             
             total_items = len(all_apod_data)
             total_pages = max(math.ceil(total_items / items_per_page), 1)
@@ -533,14 +570,14 @@ def cosmic():
         
         page_range = range(max(1, current_page - 2), min(total_pages + 1, current_page + 3))
         
-        logger.info(f"Total images: {total_items}, Total pages: {total_pages}, Current page: {current_page}")
+        logger.info(f"Total imágenes: {total_items}, Total páginas: {total_pages}, Página actual: {current_page}")
 
     except requests.RequestException as e:
         error = f"Error al consultar la API de la NASA: {e}"
-        logger.error(f"APOD API error: {e}")
+        logger.error(f"Error en la API de APOD: {e}")
     except Exception as e:
         error = f"Error inesperado: {e}"
-        logger.error(f"Unexpected error in /cosmic: {e}")
+        logger.error(f"Error inesperado en /cosmic: {e}")
         db.session.rollback()
 
     return render_template("cosmic.html", apod_data=apod_data, error=error,
@@ -548,8 +585,26 @@ def cosmic():
 
 @app.route("/object/<string:name>", endpoint="object_detail")
 def object_detail(name):
-    return f"Detalle del objeto: {name} (pendiente de implementar búsqueda avanzada)"
+    try:
+        neo = NeoObject.query.filter_by(name=name).first()
+        if not neo:
+            logger.warning(f"No se encontró el objeto: {name}")
+            return render_template("object_detail.html", error=f"No se encontró el objeto: {name}", neo=None)
+        logger.info(f"Cargando detalles para el objeto: {name}")
+        neo_data = {
+            "name": neo.name,
+            "date": format_date(neo.date.strftime("%Y-%m-%d") if neo.date else ""),
+            "diameter_min": neo.diameter_min_meters,
+            "diameter_max": neo.diameter_max_meters,
+            "is_hazardous": neo.is_hazardous,
+            "velocity": neo.velocity,
+            "miss_distance": neo.miss_distance
+        }
+        return render_template("object_detail.html", neo=neo_data, error=None)
+    except Exception as e:
+        logger.error(f"Error en /object/{name}: {e}")
+        return render_template("object_detail.html", error=f"Error al cargar los detalles: {e}", neo=None)
 
 if __name__ == "__main__":
     port = int(os.getenv("APP_PORT", 8000))
-    app.run(host="0.0.0.0", port=port, debug=(os.getenv("FLASK_ENV")=="development"))
+    app.run(host="0.0.0.0", port=port, debug=(os.getenv("FLASK_ENV") == "development"))

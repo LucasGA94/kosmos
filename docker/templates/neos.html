@@ -1,44 +1,33 @@
 {% extends "base.html" %}
-
 {% block content %}
-<section id="neos">
+<div class="container">
     <h2>NEOs Query</h2>
-    <form method="post" action="/neos">
+    <form method="POST" action="{{ url_for('neos') }}">
         <label for="date">Date:</label>
-        <input type="date" id="date" name="date" value="{{ query_date or today }}" placeholder="2025-09-23">
-        <button type="submit">Search</button>
+        <input type="date" id="date" name="date" value="{{ today }}">
+        <input type="submit" value="Search">
     </form>
-
     {% if error %}
         <p class="error">{{ error }}</p>
     {% endif %}
-
     {% if results %}
-        <h3>Results ({{ results|length }})</h3>
         <ul>
-        {% for obj in results %}
-            <li>
-                <strong>{{ obj.name }}</strong>
-                <ul>
-                    <li>Estimated maximum diameter (m): {{ obj.estimated_diameter.meters.estimated_diameter_max | round(2) }}</li>
-                    <li>Potentially hazardous:
-                        {% if obj.is_potentially_hazardous_asteroid %}
-                            <span class="danger">Yes</span>
-                        {% else %}
-                            No
-                        {% endif %}
-                    </li>
-                    <li>Close approach dates:
-                        <ul>
-                            {% for approach in obj.close_approach_data %}
-                                <li>{{ approach.close_approach_date }} - Distance: {{ approach.miss_distance.kilometers }} km</li>
-                            {% endfor %}
-                        </ul>
-                    </li>
-                </ul>
-            </li>
-        {% endfor %}
+            {% for obj in results %}
+                <li>
+                    <div class="neo-card">
+                        <h3>{{ obj.name }}</h3>
+                        <p>Date: {{ obj.close_approach_data[0].close_approach_date }}</p>
+                        <p>Estimated minimum diameter (m): {{ obj.estimated_diameter.meters.estimated_diameter_min | round(2) }}</p>
+                        <p>Estimated maximum diameter (m): {{ obj.estimated_diameter.meters.estimated_diameter_max | round(2) }}</p>
+                        <p>Hazardous: {{ obj.is_potentially_hazardous_asteroid }}</p>
+                        <p>Velocity (km/s): {{ obj.close_approach_data[0].relative_velocity.kilometers_per_second | round(2) }}</p>
+                        <p>Miss Distance (km): {{ obj.close_approach_data[0].miss_distance.kilometers | round(2) }}</p>
+                    </div>
+                </li>
+            {% endfor %}
         </ul>
+    {% else %}
+        <p>No NEOs found for the selected date.</p>
     {% endif %}
-</section>
+</div>
 {% endblock %}

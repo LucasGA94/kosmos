@@ -1,15 +1,9 @@
-#!/usr/bin/env bash
-set -e
-
-# Export port for frameworks that use it
-export PORT=${APP_PORT:-8000}
-
-# Si estamos en desarrollo, usar el servidor de Flask;
-# en prod se espera que docker-compose override lance gunicorn.
-if [ "${FLASK_ENV}" = "development" ]; then
+#!/bin/bash
+# Iniciar la aplicación según el entorno
+if [ "$FLASK_ENV" = "development" ]; then
   echo "Arrancando en modo development..."
   python app.py
 else
-  echo "Entrypoint: no se ha especificado comando; salir."
-  exec "$@"
+  echo "Arrancando en modo production..."
+  gunicorn -w 4 -b 0.0.0.0:8000 app:app
 fi
