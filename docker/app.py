@@ -8,6 +8,7 @@ import logging
 from dotenv import load_dotenv
 from tenacity import retry, stop_after_attempt, wait_fixed, retry_if_exception_type
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.sql import text
 
 # Cargar variables de entorno desde .env
 load_dotenv()
@@ -78,19 +79,37 @@ class NeoObject(db.Model):
 def init_db():
     try:
         with app.app_context():
-            logger.info("Intentando conectar a la base de datos y crear tablas...")
+            logger.info("Intentando conectar a la base de datos y crear el schema 'kosmos'...")
+            
+            # 1. Crear el esquema 'kosmos' si no existe
+            # db.engine.begin() maneja la conexión y la transacción.
+            with db.engine.begin() as connection:
+                connection.execute(text("CREATE SCHEMA IF NOT EXISTS kosmos;"))
+                logger.info("Schema 'kosmos' creado exitosamente (o ya existía).")
+            
+            # 2. Crear las tablas dentro del esquema 'kosmos'
+            logger.info("Intentando crear tablas dentro del schema 'kosmos'...")
             db.create_all()
             logger.info("Tablas creadas exitosamente o ya existían.")
+            
     except OperationalError as e:
         logger.error(f"Error al conectar a la base de datos: {e}")
         raise
-
 # Ejecutar inicialización con reintentos
 try:
     init_db()
 except Exception as e:
     logger.error(f"Fallo al inicializar la base de datos después de reintentos: {e}")
     raise
+
+# ===============================================
+# CONFIGURACIÓN DE CACHÉ EN MEMORIA PARA APOD (Cambio A)
+# ===============================================
+APOD_IN_MEMORY_CACHE = {
+    'data': None,
+    'expiry': datetime.min
+}
+CACHE_DURATION = timedelta(hours=24) # Duración del caché en memoria y DB
 
 # Leer la API key
 NASA_API_KEY = os.getenv("NASA_API_KEY")
@@ -143,21 +162,22 @@ def neos():
                     
                     if cached_neos:
                         logger.info(f"Usando datos de caché para NEOs en {date}: {len(cached_neos)} objetos")
+                        # --- INICIO DE CORRECCIÓN EN LA RECONSTRUCCIÓN DEL OBJETO ---
                         results = [{
                             "name": neo.name,
-                            "estimated_diameter": {
-                                "meters": {
-                                    "estimated_diameter_min": neo.diameter_min_meters,
-                                    "estimated_diameter_max": neo.diameter_max_meters
-                                }
-                            },
+                            "date": date,
+                            "diameter_min": neo.diameter_min_meters,
+                            "diameter_max": neo.diameter_max_meters,
                             "is_potentially_hazardous_asteroid": neo.is_hazardous,
+                            "velocity": neo.velocity,
+                            "miss_distance": neo.miss_distance,
                             "close_approach_data": [{
                                 "relative_velocity": {"kilometers_per_second": str(neo.velocity)},
                                 "miss_distance": {"kilometers": str(neo.miss_distance)},
                                 "close_approach_date": date
                             }]
                         } for neo in cached_neos]
+                        # --- FIN DE CORRECCIÓN EN LA RECONSTRUCCIÓN DEL OBJETO ---
                     else:
                         logger.info(f"No hay caché para {date}, consultando API de la NASA")
                         params = {"start_date": date, "end_date": date, "api_key": NASA_API_KEY}
@@ -198,21 +218,22 @@ def neos():
             
             if cached_neos:
                 logger.info(f"Usando datos de caché para NEOs en {today}: {len(cached_neos)} objetos")
+                # --- INICIO DE CORRECCIÓN EN LA RECONSTRUCCIÓN DEL OBJETO ---
                 results = [{
                     "name": neo.name,
-                    "estimated_diameter": {
-                        "meters": {
-                            "estimated_diameter_min": neo.diameter_min_meters,
-                            "estimated_diameter_max": neo.diameter_max_meters
-                        }
-                    },
+                    "date": today,
+                    "diameter_min": neo.diameter_min_meters,
+                    "diameter_max": neo.diameter_max_meters,
                     "is_potentially_hazardous_asteroid": neo.is_hazardous,
+                    "velocity": neo.velocity,
+                    "miss_distance": neo.miss_distance,
                     "close_approach_data": [{
                         "relative_velocity": {"kilometers_per_second": str(neo.velocity)},
                         "miss_distance": {"kilometers": str(neo.miss_distance)},
                         "close_approach_date": today
                     }]
                 } for neo in cached_neos]
+                # --- FIN DE CORRECCIÓN EN LA RECONSTRUCCIÓN DEL OBJETO ---
             else:
                 logger.info(f"No hay caché para {today}, consultando API de la NASA")
                 params = {"start_date": today, "end_date": today, "api_key": NASA_API_KEY}
@@ -341,26 +362,45 @@ def news():
 @app.route("/apod", endpoint="apod")
 def apod():
     apod_data = None
+    global APOD_IN_MEMORY_CACHE # Cambio B: Declarar global para modificar el caché en memoria
+
     try:
-        cache_expiry = datetime.utcnow() - timedelta(hours=24)
-        logger.info(f"Verificando caché para APOD con expiry: {cache_expiry}")
-        cached_apod = ApodImage.query.filter(ApodImage.updated_at >= cache_expiry, 
-                                            ApodImage.date == datetime.now().date()).first()
+        # 1. Verificar CACHÉ EN MEMORIA
+        if APOD_IN_MEMORY_CACHE['data'] is not None and datetime.now() < APOD_IN_MEMORY_CACHE['expiry']:
+            logger.info("APOD (single): Usando datos de caché en memoria.")
+            # Si el caché en memoria es válido, retornar inmediatamente
+            return render_template("apod.html", apod=APOD_IN_MEMORY_CACHE['data'])
+
+
+        # 2. Si no está en memoria, verificar CACHÉ EN BASE DE DATOS
+        today_date = datetime.now().date()
+        cache_expiry_db = datetime.utcnow() - CACHE_DURATION
+        
+        logger.info(f"APOD (single): Verificando caché en DB con expiry: {cache_expiry_db}")
+        
+        cached_apod = ApodImage.query.filter(
+            ApodImage.updated_at >= cache_expiry_db, 
+            ApodImage.date == today_date
+        ).first()
         
         if cached_apod:
-            logger.info("Usando datos de caché para APOD")
+            logger.info("APOD (single): Usando datos de caché de la DB.")
+            # Reconstruir el objeto apod_data para la respuesta
             apod_data = {
                 "title": cached_apod.title,
                 "url": cached_apod.url,
-                "date": format_date(cached_apod.date.strftime("%Y-%m-%d") if cached_apod.date else ""),
+                "media_type": "image", 
                 "explanation": cached_apod.explanation
             }
         else:
-            logger.info("No hay caché para APOD, consultando API de la NASA")
+            # 3. Si no está en DB, CONSULTAR API
+            logger.info("APOD (single): No hay caché, consultando API de la NASA")
             r = requests.get(NASA_APOD_URL, params={"api_key": NASA_API_KEY}, timeout=10)
             r.raise_for_status()
-            apod_data = r.json()
-            
+            api_data = r.json()
+            apod_data = api_data # Usar directamente los datos de la API para construir la respuesta
+
+            # 4. GUARDAR O ACTUALIZAR EN DB
             date_str = apod_data.get("date", "")
             try:
                 date_obj = datetime.strptime(date_str, "%Y-%m-%d").date()
@@ -369,9 +409,18 @@ def apod():
                 
             apod_data["date"] = format_date(date_str)
             
-            if apod_data.get("media_type") == "image":
-                existing_apod = ApodImage.query.filter_by(url=apod_data["url"]).first()
-                if not existing_apod:
+            # Solo guardamos imágenes en la tabla ApodImage y solo si es el tipo esperado
+            if apod_data.get("media_type") in ("image", "video"): # APOD puede ser video
+                # Buscar por fecha, que es el identificador único para el APOD diario
+                existing_apod = ApodImage.query.filter_by(date=date_obj).first() 
+                
+                if existing_apod:
+                    # Actualizar si ya existe para asegurar que 'updated_at' se refresque
+                    existing_apod.title = apod_data.get("title", "Sin título")
+                    existing_apod.url = apod_data.get("url", "")
+                    existing_apod.explanation = apod_data.get("explanation", "")
+                else:
+                    # Insertar nuevo registro
                     new_apod = ApodImage(
                         title=apod_data.get("title", "Sin título"),
                         url=apod_data.get("url", ""),
@@ -379,8 +428,14 @@ def apod():
                         explanation=apod_data.get("explanation", "")
                     )
                     db.session.add(new_apod)
-                    db.session.commit()
-                    logger.info(f"Datos de APOD para {date_str} guardados en la base de datos")
+                db.session.commit()
+                logger.info(f"APOD (single): Datos para {date_str} guardados/actualizados en la base de datos")
+            
+        # 5. ACTUALIZAR CACHÉ EN MEMORIA (si obtuvimos datos)
+        if apod_data:
+            APOD_IN_MEMORY_CACHE['data'] = apod_data
+            APOD_IN_MEMORY_CACHE['expiry'] = datetime.now() + CACHE_DURATION
+            logger.info("APOD (single): Cache en memoria actualizado.")
         
     except requests.RequestException as e:
         error = f"Error al consultar la API de la NASA: {e}"
@@ -393,6 +448,7 @@ def apod():
         return render_template("apod.html", apod=None, error=error)
 
     return render_template("apod.html", apod=apod_data)
+
 
 @app.route("/space-weather", methods=["GET", "POST"], endpoint="space_weather")
 def space_weather():
@@ -529,7 +585,7 @@ def cosmic():
             
             all_apod_data = []
             for item in data:
-                if item.get("media_type") == "image":
+                if item.get("media_type") in ("image", "video"):
                     date_str = item.get("date", "")
                     try:
                         date_obj = datetime.strptime(date_str, "%Y-%m-%d").date()
@@ -544,7 +600,7 @@ def cosmic():
                     }
                     all_apod_data.append(apod_entry)
                     
-                    existing_image = ApodImage.query.filter_by(url=apod_entry["url"]).first()
+                    existing_image = ApodImage.query.filter_by(date=date_obj).first() # Buscar por fecha
                     if not existing_image:
                         new_image = ApodImage(
                             title=apod_entry["title"],

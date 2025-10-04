@@ -21,6 +21,13 @@ body {
     line-height: 1.6;
 }
 
+/* Contenedor principal para centrar el contenido de la página */
+.container {
+    max-width: 900px;
+    margin: 0px auto 40px auto; /* Margen superior a 0px (para pegarlo al menú) */
+    padding: 20px;
+}
+
 /* ==================== HEADER Y TÍTULO ==================== */
 header {
     background-color: rgba(255, 255, 255, 0.8);
@@ -51,7 +58,7 @@ nav ul {
     list-style: none;
     display: flex;
     justify-content: center;
-    flex-wrap: wrap; /* Para que el menú se adapte en pantallas pequeñas */
+    flex-wrap: wrap; 
     gap: 15px 25px;
     padding: 0;
     margin: 0;
@@ -70,15 +77,15 @@ nav ul li a {
     text-decoration: none;
     font-weight: 500;
     font-size: 1em;
-    transition: color 0.3s, background-color 0.3s;
+    transition: color 0.3s, background-color 0.3s; /* Transición asegurada */
     border: none;
     outline: none;
     box-shadow: none;
 }
 
 nav ul li a:hover {
-    color: var(--accent-color);
-    background-color: rgba(0, 122, 255, 0.1);
+    color: var(--accent-color); /* FIX: Color de texto al hacer hover */
+    background-color: rgba(0, 122, 255, 0.1); /* FIX: Fondo sutil al hacer hover */
 }
 
 nav ul li a.active {
@@ -105,6 +112,7 @@ form {
     gap: 15px;
     margin-bottom: 25px;
     align-items: center;
+    justify-content: center; 
 }
 
 form label {
@@ -147,6 +155,24 @@ button:hover {
     transform: scale(1.03);
 }
 
+/* Estilos para el botón de búsqueda (input[type="submit"]) */
+input[type="submit"] {
+    padding: 10px 20px;
+    border-radius: var(--border-radius-sm);
+    border: none;
+    background-color: var(--accent-color);
+    color: white;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 500;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+input[type="submit"]:hover {
+    background-color: var(--accent-color-hover);
+    transform: scale(1.03);
+}
+
 /* ==================== MENSAJES DE ERROR ==================== */
 .error {
     color: var(--error-color);
@@ -158,6 +184,43 @@ button:hover {
 }
 
 /* ==================== LISTAS (Resultados NEOs) ==================== */
+/* Estilos específicos para el contenedor de resultados de NEOs */
+.container ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+}
+.container ul li {
+    list-style-type: none;
+    padding: 0;
+    margin-bottom: 15px;
+}
+
+/* Estilo de la tarjeta aplicado a la clase neo-card (restaurado) */
+.neo-card {
+    background-color: var(--card-background);
+    padding: 20px;
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--border-color);
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.neo-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+}
+
+.neo-card h3 {
+    color: var(--text-color);
+    font-size: 1.4em;
+    margin-top: 0;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+}
+
+/* SECCIÓN DE LISTAS ANTIGUAS (Mantenida por si se usa en otro lado) */
 section > ul > li {
     background-color: var(--card-background);
     margin-bottom: 12px;
@@ -224,31 +287,6 @@ section > ul > li ul li:hover {
     object-fit: cover;
     background-color: var(--background-color);
     border-radius: var(--border-radius-sm);
-}
-
-/* ==================== CENTRADO EXCLUSIVO TÍTULO, FORMULARIO Y RESULTADOS ==================== */
-#neos > h2,
-#neos > form,
-#neos > h3,
-#space-weather > h2,
-#space-weather > h3,
-#cosmic > h2 {
-    display: block;
-    margin-left: auto;
-    margin-right: auto;
-    text-align: center;
-}
-
-#neos > form {
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    gap: 10px !important;
-    flex-wrap: wrap !important;
-}
-
-#neos > form label {
-    margin-right: 5px !important;
 }
 
 .news-card > div {
@@ -334,4 +372,30 @@ section > ul > li ul li:hover {
     max-width: 800px;
     margin-left: auto;
     margin-right: auto;
+}
+
+/* ==================== CENTRADO EXCLUSIVO (Original del usuario con FIX de alineación) ==================== */
+/* Mantenido para restaurar el comportamiento de centrado original de otras secciones */
+#neos > h2,
+#neos > h3,
+#space-weather > h2,
+#space-weather > h3,
+#cosmic > h2 {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+}
+
+#neos > form {
+    /* FIX: Alineado a la izquierda */
+    display: flex !important;
+    justify-content: flex-start !important; 
+    align-items: center !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+}
+
+#neos > form label {
+    margin-right: 5px !important;
 }
