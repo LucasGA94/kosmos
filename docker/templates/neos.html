@@ -21,8 +21,13 @@
                         <p>Estimated minimum diameter (m): {{ (obj.diameter_min if obj.diameter_min is defined else obj.estimated_diameter.meters.estimated_diameter_min) | float | round(2) }}</p>
                         {# CORREGIDO: Se añade '| float' para convertir la cadena a número antes de redondear #}
                         <p>Estimated maximum diameter (m): {{ (obj.diameter_max if obj.diameter_max is defined else obj.estimated_diameter.meters.estimated_diameter_max) | float | round(2) }}</p>
-                        <p>Hazardous: {{ obj.is_potentially_hazardous_asteroid }}</p>
-                        {# CORREGIDO: Se añade '| float' para convertir la cadena a número antes de redondear #}
+                        <p>Hazardous: 
+                            {% if obj.is_potentially_hazardous_asteroid %}
+                                <span class="danger">True</span>
+                            {% else %}
+                                False
+                            {% endif %}
+                        </p>                                
                         <p>Velocity (km/s): {{ obj.close_approach_data[0].relative_velocity.kilometers_per_second | float | round(2) }}</p>
                         {# CORREGIDO: Se añade '| float' para convertir la cadena a número antes de redondear #}
                         <p>Miss Distance (km): {{ obj.close_approach_data[0].miss_distance.kilometers | float | round(2) }}</p>
