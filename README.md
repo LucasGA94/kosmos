@@ -12,7 +12,7 @@ Aplicación web **Kosmos** construida con **Flask**, **PostgreSQL** y **pgAdmin*
 
 ---
 
-## 🔹 Requisitos
+# Requisitos
 
 - [Docker](https://www.docker.com/get-started)  
 - [Docker Compose](https://docs.docker.com/compose/install/)  
@@ -21,31 +21,29 @@ Aplicación web **Kosmos** construida con **Flask**, **PostgreSQL** y **pgAdmin*
 
 ---
 
-## 🔹 Levantar los contenedores
+# Levantar los contenedores
 
 Desde la raíz del proyecto donde está `docker-compose.dev.yml`:
 
 ```bash
 docker-compose -f docker-compose.dev.yml up --build
 
-## 🔹 Conectar a PostgreSQL desde pgAdmin
+#Conectar a PostgreSQL desde pgAdmin
 
-Abre pgAdmin en el navegador: http://localhost:5050
+- Abre pgAdmin en el navegador: http://localhost:5050
 
-Inicia sesión con las credenciales del contenedor:
+- Inicia sesión con las credenciales del contenedor:
 
 Email	admin@local.com
 Password	admin
 
-Añadir un servidor dentro de pgAdmin:
+- Añadir un servidor dentro de pgAdmin:
 
-Haz clic derecho en Servers > Create > Server
-
-En la pestaña General:
+Haz clic derecho en Servers > Create > Server > General:
 
 Name: Kosmos DB
 
-En la pestaña Connection:
+- En la pestaña Connection:
 
 Host name/address: postgres (nombre del servicio Docker)
 
@@ -57,11 +55,11 @@ Username: kosmos_app_user
 
 Password: secure_app_password
 
-Haz clic en Save y conecta.
+- Haz clic en Save y conecta.
 
-## ⚠️ Si estás usando pgAdmin fuera de Docker, usa localhost como host en lugar de postgres.
+# Si estás usando pgAdmin fuera de Docker, usa localhost como host en lugar de postgres.
 
-🔹 Editar HTML, CSS y añadir archivos desde VSCode
+- Editar HTML, CSS y añadir archivos desde VSCode
 
 Abre la carpeta del proyecto en VSCode.
 
@@ -71,20 +69,27 @@ templates/ → archivos HTML
 
 static/ → CSS, JS, imágenes
 
-Para modificar CSS:
+- Para modificar CSS:
 
 Edita archivos en static/
 
 Guarda cambios y recarga la página en http://localhost:8000
 
-Para modificar HTML:
+- Para modificar HTML:
 
 Edita archivos en templates/
 
-Añadir nuevos archivos:
+- Añadir nuevos archivos:
 
 Puedes crear archivos nuevos en static/ o templates/
 
 Asegúrate de referenciarlos correctamente en Flask
 
 Recarga la web para ver los cambios automáticamente.
+
+#Certificados
+
+mkdir -p ./nginx/certs
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout ./nginx/certs/kosmos.key \
+  -out ./nginx/certs/kosmos.crt
