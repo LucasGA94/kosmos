@@ -181,8 +181,8 @@ services:
     image: oliver006/redis_exporter:latest
     container_name: kosmos-redis-exporter
     environment:
-      - REDIS_PASSWORD=${REDIS_PASSWORD}
-      - REDIS_ADDR=redis:6379
+    - REDIS_ADDR=redis://redis:6379
+    - REDIS_PASSWORD=${REDIS_PASSWORD}
     ports:
       - "9121:9121"
     networks:
