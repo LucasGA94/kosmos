@@ -36,8 +36,6 @@ El proyecto combina buenas prácticas de **Infraestructura como Código (IaC)** 
 - App Flask: [http://localhost:8000](http://localhost:8000)  
 - pgAdmin: [http://localhost:5050](http://localhost:5050)  
 
-*(Opcional: agrega una captura o GIF de la app aquí para que el README sea más visual.)*
-
 ---
 
 ## ⚙️ Requisitos previos
