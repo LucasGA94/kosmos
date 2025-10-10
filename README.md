@@ -1,51 +1,113 @@
-# Kosmos - App de objetos interestelares (IaC + Docker + Ansible)
+🌌 Kosmos — App de Objetos Interestelares (IaC + Docker + Ansible)
 
-Proyecto de ejemplo que:
-- Consulta la API NEO de la NASA (usando DEMO_KEY por defecto).
-- Muestra objetos cercanos a la Tierra por fecha.
-- Se despliega con Docker + Docker Compose.
-- Ansible prepara hosts y lanza el despliegue (inventarios dev/prod).
+Kosmos es una aplicación web interactiva que muestra información sobre objetos cercanos a la Tierra (NEOs, Near Earth Objects) obtenida de la API oficial de la NASA.
+El proyecto está diseñado como ejemplo práctico de Infraestructura como Código (IaC) utilizando Docker, Docker Compose y Ansible para la automatización del despliegue en entornos dev y prod.
 
-# Kosmos WebApp 🚀
+📌 Tabla de contenido
 
-Aplicación web **Kosmos** construida con **Flask**, **PostgreSQL** y **pgAdmin** en contenedores Docker. Permite consultar información de NEOs (Near Earth Objects) y gestionar datos mediante PostgreSQL.
+Características
 
----
+Tecnologías
 
-# Requisitos
+Demo
 
-- [Docker](https://www.docker.com/get-started)  
-- [Docker Compose](https://docs.docker.com/compose/install/)  
-- [Visual Studio Code (VSC)](https://code.visualstudio.com/)  
-- Extensión opcional: **Remote - Containers** en VSC
+Requisitos
 
----
+Ejecución
 
-# Levantar los contenedores
+Conectar PostgreSQL con pgAdmin
 
-Desde la raíz del proyecto donde está `docker-compose.dev.yml`:
+Editar HTML, CSS y contenido
 
-```bash
+Certificados locales (opcional)
+
+Objetivo
+
+🚀 Características principales
+
+Consulta la API NEO de la NASA (usa DEMO_KEY por defecto).
+
+Visualiza objetos cercanos a la Tierra por fecha.
+
+Arquitectura basada en contenedores con Flask, PostgreSQL y pgAdmin.
+
+Despliegue automatizado mediante Docker Compose.
+
+Ansible prepara hosts y lanza despliegues según inventarios (dev / prod).
+
+Estructura modular y escalable, fácil de mantener y ampliar.
+
+🛰️ Tecnologías utilizadas
+
+Backend: Flask (Python)
+
+Base de datos: PostgreSQL
+
+Gestión de BBDD: pgAdmin
+
+Infraestructura: Docker, Docker Compose, Ansible
+
+Frontend: HTML, CSS, JavaScript
+
+IDE recomendado: Visual Studio Code (+ extensión Remote - Containers)
+
+🎬 Demo
+
+Visualiza información de NEOs en tiempo real y gestiona la base de datos desde contenedores Docker.
+
+Ejecutar la app localmente:
+
 docker-compose -f docker-compose.dev.yml up --build
 
-#Conectar a PostgreSQL desde pgAdmin
 
-- Abre pgAdmin en el navegador: http://localhost:5050
+App Flask: http://localhost:8000
 
-- Inicia sesión con las credenciales del contenedor:
+pgAdmin: http://localhost:5050
 
-Email	admin@local.com
-Password	admin
+(Opcional: agrega una captura o GIF de la app aquí para que el README sea más visual.)
 
-- Añadir un servidor dentro de pgAdmin:
+⚙️ Requisitos previos
 
-Haz clic derecho en Servers > Create > Server > General:
+Docker
 
-Name: Kosmos DB
+Docker Compose
 
-- En la pestaña Connection:
+Visual Studio Code
 
-Host name/address: postgres (nombre del servicio Docker)
+Extensión opcional: Remote - Containers
+
+🧩 Ejecución del entorno de desarrollo
+
+Desde la raíz del proyecto:
+
+docker-compose -f docker-compose.dev.yml up --build
+
+
+Esto levantará los contenedores de:
+
+App Flask (puerto 8000)
+
+PostgreSQL
+
+pgAdmin (puerto 5050)
+
+🗄️ Conectar a PostgreSQL desde pgAdmin
+
+Abre pgAdmin
+ y accede con:
+
+Email: admin@local.com
+Password: admin
+
+
+Crear un nuevo servidor:
+
+General → Name: Kosmos DB
+
+Connection →
+
+Host name/address: postgres (si usas Docker)
+o localhost (si pgAdmin está fuera de Docker)
 
 Port: 5432
 
@@ -55,41 +117,44 @@ Username: kosmos_app_user
 
 Password: secure_app_password
 
-- Haz clic en Save y conecta.
+Guarda y conéctate.
 
-# Si estás usando pgAdmin fuera de Docker, usa localhost como host en lugar de postgres.
+🎨 Editar HTML, CSS y contenido web
 
-- Editar HTML, CSS y añadir archivos desde VSCode
+Abre el proyecto en VSCode.
 
-Abre la carpeta del proyecto en VSCode.
+Estructura relevante:
 
-Carpetas importantes:
-
-templates/ → archivos HTML
+templates/ → Archivos HTML
 
 static/ → CSS, JS, imágenes
 
-- Para modificar CSS:
+Cambios:
 
-Edita archivos en static/
+Modifica CSS y HTML según necesites.
 
-Guarda cambios y recarga la página en http://localhost:8000
+Guarda y recarga http://localhost:8000
+.
 
-- Para modificar HTML:
+Añade nuevos archivos en static/ o templates/ asegurándote de referenciarlos correctamente en Flask.
 
-Edita archivos en templates/
-
-- Añadir nuevos archivos:
-
-Puedes crear archivos nuevos en static/ o templates/
-
-Asegúrate de referenciarlos correctamente en Flask
-
-Recarga la web para ver los cambios automáticamente.
-
-#Certificados
-
+🔐 Certificados locales (opcional)
 mkdir -p ./nginx/certs
 openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
   -keyout ./nginx/certs/kosmos.key \
   -out ./nginx/certs/kosmos.crt
+
+
+Esto permite probar HTTPS localmente.
+
+🌠 Objetivo del proyecto
+
+Kosmos sirve como ejemplo educativo para:
+
+Desplegar aplicaciones web en contenedores usando Docker Compose.
+
+Automatizar la preparación de hosts y despliegues con Ansible.
+
+Integrar APIs públicas (NASA NEO API) en proyectos web.
+
+Mostrar buenas prácticas de Infraestructura como Código (IaC) y modularidad en proyectos Python.
