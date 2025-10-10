@@ -1,4 +1,4 @@
-# Kosmos — App de Objetos Interestelares (IaC + Docker + Ansible) 🌌
+# Kósmos — App de Objetos Interestelares (IaC + Docker + Ansible) 🌌
 
 [![Python](https://img.shields.io/badge/Python-3.12-blue)](https://www.python.org/)  
 [![Flask](https://img.shields.io/badge/Flask-2.3-green)](https://flask.palletsprojects.com/)  
