@@ -10,20 +10,6 @@ El proyecto combina buenas prácticas de **Infraestructura como Código (IaC)** 
 
 ---
 
-## 📌 Tabla de contenido
-- [Características](#características-principales)  
-- [Tecnologías](#tecnologías-utilizadas)  
-- [Demo](#demo)  
-- [Requisitos](#requisitos-previos)  
-- [Ejecución](#ejecución-del-entorno-de-desarrollo)  
-- [Conectar PostgreSQL con pgAdmin](#conectar-a-postgresql-desde-pgadmin)  
-- [Editar HTML, CSS y contenido](#editar-html-css-y-contenido-web)  
-- [Añadir nuevos archivos](#añadir-nuevos-archivos)  
-- [Certificados locales (opcional)](#certificados-locales-opcional)  
-- [Objetivo](#objetivo-del-proyecto)
-
----
-
 ## 🚀 Características principales
 - Consulta la **API NEO de la NASA** (usa `DEMO_KEY` por defecto).  
 - Visualiza objetos cercanos a la Tierra por fecha.  
