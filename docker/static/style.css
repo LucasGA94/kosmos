@@ -399,3 +399,8 @@ section > ul > li ul li:hover {
 #neos > form label {
     margin-right: 5px !important;
 }
+
+/* ==================== TARJETA COMPLETAMENTE CLICABLE ==================== */
+.neo-card {
+    cursor: pointer;
+}

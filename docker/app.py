@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 from tenacity import retry, stop_after_attempt, wait_fixed, retry_if_exception_type
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.sql import text
+from flask_caching import Cache  # Importar Flask-Caching
 
 # Cargar variables de entorno desde .env
 load_dotenv()
@@ -23,11 +24,20 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Configuración de la base de datos
-# Usa DATABASE_URL si está, si no un fallback al servicio 'postgres' del docker-compose
 default_db = 'postgresql://kosmos_app_user:secure_app_password@postgres:5432/kosmos_app'
 app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', default_db)
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
+
+# ---------------------
+# Configuración de la Caché con Redis
+# ---------------------
+app.config['CACHE_TYPE'] = 'RedisCache'
+app.config['CACHE_REDIS_HOST'] = 'redis'  # Nombre del servicio en docker-compose.dev.yml
+app.config['CACHE_REDIS_PORT'] = 6379
+app.config['CACHE_REDIS_DB'] = 0
+app.config['CACHE_REDIS_PASSWORD'] = os.getenv('REDIS_PASSWORD')  # De .env
+cache = Cache(app)
 
 # ---------------------
 # Modelos
@@ -146,7 +156,9 @@ def format_date(date_str):
 # ---------------------
 @app.route("/", methods=["GET", "POST"])
 @app.route("/neos", methods=["GET", "POST"], endpoint="neos")
+@cache.cached(timeout=7200, query_string=True)
 def neos():
+    logger.info(f"Caché para NEOS: {'hit' if cache.get(request.url) else 'miss'}")
     results = None
     error = None
     query_date = ""
@@ -161,7 +173,6 @@ def neos():
                 error = "Error. Usa el formato: AAAA-MM-DD"
             else:
                 date_obj = datetime.strptime(date, "%Y-%m-%d").date()
-                # Intentar leer de cache en DB
                 cached_neos = NeoObject.query.filter(
                     NeoObject.date == date_obj,
                     NeoObject.updated_at >= cache_expiry
@@ -183,7 +194,6 @@ def neos():
                         }]
                     } for neo in cached_neos]
                 else:
-                    # Consultar API
                     params = {"start_date": date, "end_date": date, "api_key": NASA_API_KEY}
                     r = requests.get(NASA_NEO_URL, params=params, timeout=10)
                     r.raise_for_status()
@@ -219,7 +229,6 @@ def neos():
                         db.session.rollback()
                         logger.error(f"Error guardando NEOs: {e}")
         else:
-            # GET -> día actual
             date_obj = datetime.now().date()
             cached_neos = NeoObject.query.filter(
                 NeoObject.date == date_obj,
@@ -276,7 +285,6 @@ def neos():
                 except Exception as e:
                     db.session.rollback()
                     logger.error(f"Error guardando NEOs: {e}")
-                    results = results  # mantener resultados aunque commit fallase
 
     except requests.RequestException as e:
         error = f"Error al consultar la API de la NASA: {e}"
@@ -289,7 +297,9 @@ def neos():
     return render_template("neos.html", results=results, error=error, query_date=query_date, today=today)
 
 @app.route("/news", endpoint="news")
+@cache.cached(timeout=7200, query_string=True)
 def news():
+    logger.info(f"Caché para News: {'hit' if cache.get(request.url) else 'miss'}")
     news_data = []
     error = None
     current_page = int(request.args.get("page", 1))
@@ -300,21 +310,27 @@ def news():
     try:
         cache_expiry = datetime.utcnow() - CACHE_DURATION
         logger.info("Verificando caché para noticias...")
-        cached_news = NewsImage.query.filter(NewsImage.updated_at >= cache_expiry).order_by(NewsImage.date.desc()).all()
-
-        if len(cached_news) >= items_per_page:
-            logger.info(f"Usando cache DB para noticias: {len(cached_news)} items")
-            total_items = len(cached_news)
+        
+        cached_news_count = NewsImage.query.filter(NewsImage.updated_at >= cache_expiry).count()
+        
+        if cached_news_count > 0:
+            logger.info(f"Usando cache DB para noticias: {cached_news_count} items")
+            total_items = cached_news_count
             total_pages = max(math.ceil(total_items / items_per_page), 1)
+            offset = (current_page - 1) * items_per_page
+            
+            news_from_db = NewsImage.query.filter(NewsImage.updated_at >= cache_expiry)\
+                .order_by(NewsImage.date.desc()).limit(items_per_page).offset(offset).all()
+
             news_data = [{
                 "title": item.title,
                 "description": item.description,
                 "url": item.url,
                 "image": item.image,
                 "date": format_date(item.date.strftime("%Y-%m-%d") if item.date else "")
-            } for item in cached_news[(current_page-1)*items_per_page:current_page*items_per_page]]
+            } for item in news_from_db]
         else:
-            logger.info("No hay suficiente cache para noticias, consultando API de NASA images")
+            logger.info("No hay cache para noticias, consultando API de NASA images")
             current_year = datetime.now().year
             params = {
                 "q": "space",
@@ -387,18 +403,18 @@ def news():
                            current_page=current_page, total_pages=total_pages, page_range=page_range)
 
 @app.route("/apod", endpoint="apod")
+@cache.cached(timeout=7200)
 def apod():
+    logger.info(f"Caché para APOD: {'hit' if cache.get(request.url) else 'miss'}")
     apod_data = None
     error = None
     global APOD_IN_MEMORY_CACHE
 
     try:
-        # 1 - verificar caché en memoria
         if APOD_IN_MEMORY_CACHE['data'] and datetime.utcnow() < APOD_IN_MEMORY_CACHE['expiry']:
             logger.info("APOD: usando cache en memoria")
             return render_template("apod.html", apod=APOD_IN_MEMORY_CACHE['data'], error=None)
 
-        # 2 - verificar cache en DB
         today_date = datetime.utcnow().date()
         cache_expiry_db = datetime.utcnow() - CACHE_DURATION
         cached_apod = ApodImage.query.filter(
@@ -416,7 +432,6 @@ def apod():
                 "date": format_date(cached_apod.date.strftime("%Y-%m-%d") if cached_apod.date else "")
             }
         else:
-            # 3 - llamar a la API
             logger.info("APOD: consultando API de NASA")
             r = requests.get(NASA_APOD_URL, params={"api_key": NASA_API_KEY}, timeout=10)
             r.raise_for_status()
@@ -429,7 +444,6 @@ def apod():
                 "date": format_date(api_data.get("date", ""))
             }
 
-            # guardar en DB (si tiene fecha)
             try:
                 date_str = api_data.get("date", "")
                 try:
@@ -457,7 +471,6 @@ def apod():
                 db.session.rollback()
                 logger.error(f"Error guardando APOD: {e}")
 
-        # 4 - actualizar cache en memoria
         if apod_data:
             APOD_IN_MEMORY_CACHE['data'] = apod_data
             APOD_IN_MEMORY_CACHE['expiry'] = datetime.utcnow() + CACHE_DURATION
@@ -476,7 +489,9 @@ def apod():
     return render_template("apod.html", apod=apod_data, error=None)
 
 @app.route("/space-weather", methods=["GET", "POST"], endpoint="space_weather")
+@cache.cached(timeout=7200, query_string=True)
 def space_weather():
+    logger.info(f"Caché para Space Weather: {'hit' if cache.get(request.url) else 'miss'}")
     cme_data = []
     error = None
     current_page = int(request.args.get("page", 1))
@@ -489,22 +504,31 @@ def space_weather():
         start_date = datetime.utcnow() - timedelta(days=30)
         end_date = datetime.utcnow()
 
-        cached_cme = CmeEvent.query.filter(
+        cached_cme_count = CmeEvent.query.filter(
             CmeEvent.updated_at >= cache_expiry,
             CmeEvent.time >= start_date.date()
-        ).order_by(CmeEvent.time.desc()).all()
+        ).count()
 
-        if len(cached_cme) >= items_per_page:
-            total_items = len(cached_cme)
+        if cached_cme_count > 0:
+            logger.info(f"Usando cache DB para CME: {cached_cme_count} items")
+            total_items = cached_cme_count
             total_pages = max(math.ceil(total_items / items_per_page), 1)
+            offset = (current_page - 1) * items_per_page
+            
+            cached_cme = CmeEvent.query.filter(
+                CmeEvent.updated_at >= cache_expiry,
+                CmeEvent.time >= start_date.date()
+            ).order_by(CmeEvent.time.desc()).limit(items_per_page).offset(offset).all()
+
             cme_data = [{
                 "time": format_date(item.time.strftime("%Y-%m-%d") if item.time else ""),
                 "speed": item.speed,
                 "type": item.type,
                 "note": item.note,
                 "link": item.link
-            } for item in cached_cme[(current_page-1)*items_per_page:current_page*items_per_page]]
+            } for item in cached_cme]
         else:
+            logger.info("No hay cache para CME, consultando API de NASA")
             params = {
                 "startDate": start_date.strftime("%Y-%m-%d"),
                 "endDate": end_date.strftime("%Y-%m-%d"),
@@ -573,7 +597,9 @@ def space_weather():
                            current_page=current_page, total_pages=total_pages, page_range=page_range, total_items=total_items)
 
 @app.route("/cosmic", endpoint="cosmic")
+@cache.cached(timeout=7200, query_string=True)
 def cosmic():
+    logger.info(f"Caché para Cosmic: {'hit' if cache.get(request.url) else 'miss'}")
     apod_data = []
     error = None
     current_page = int(request.args.get("page", 1))
@@ -586,22 +612,32 @@ def cosmic():
         end_date = datetime.utcnow()
         start_date = end_date - timedelta(days=20)
 
-        cached_apod = ApodImage.query.filter(
+        cached_apod_count = ApodImage.query.filter(
             ApodImage.updated_at >= cache_expiry,
             ApodImage.date >= start_date.date(),
             ApodImage.date <= end_date.date()
-        ).order_by(ApodImage.date.desc()).all()
+        ).count()
 
-        if len(cached_apod) >= items_per_page:
-            total_items = len(cached_apod)
+        if cached_apod_count > 0:
+            logger.info(f"Usando cache DB para Cosmic: {cached_apod_count} items")
+            total_items = cached_apod_count
             total_pages = max(math.ceil(total_items / items_per_page), 1)
+            offset = (current_page - 1) * items_per_page
+
+            cached_apod = ApodImage.query.filter(
+                ApodImage.updated_at >= cache_expiry,
+                ApodImage.date >= start_date.date(),
+                ApodImage.date <= end_date.date()
+            ).order_by(ApodImage.date.desc()).limit(items_per_page).offset(offset).all()
+            
             apod_data = [{
                 "title": item.title,
                 "url": item.url,
                 "date": format_date(item.date.strftime("%Y-%m-%d") if item.date else ""),
                 "explanation": item.explanation
-            } for item in cached_apod[(current_page-1)*items_per_page:current_page*items_per_page]]
+            } for item in cached_apod]
         else:
+            logger.info("No hay cache para Cosmic, consultando API de NASA")
             params = {
                 "start_date": start_date.strftime("%Y-%m-%d"),
                 "end_date": end_date.strftime("%Y-%m-%d"),
@@ -610,7 +646,6 @@ def cosmic():
             r = requests.get(NASA_APOD_URL, params=params, timeout=10)
             r.raise_for_status()
             data = r.json()
-            # la API puede devolver un dict si se pide single date o una lista si es rango; unificamos
             if isinstance(data, list):
                 api_items = data
             else:
@@ -675,6 +710,7 @@ def cosmic():
                            current_page=current_page, total_pages=total_pages, page_range=page_range, total_items=total_items)
 
 @app.route("/object/<string:name>", endpoint="object_detail")
+@cache.cached(timeout=86400)  # Caché más larga para detalles estáticos
 def object_detail(name):
     try:
         neo = NeoObject.query.filter_by(name=name).first()
@@ -694,6 +730,20 @@ def object_detail(name):
     except Exception as e:
         logger.error(f"Error en /object/{name}: {e}")
         return render_template("object_detail.html", error=f"Error al cargar los detalles: {e}", neo=None)
+
+# ---------------------
+# Round Robin Health Check
+# ---------------------
+import socket
+
+@app.route("/")
+def home():
+    return "✅ Flask funcionando correctamente"
+
+@app.route("/instance")
+def instance():
+    hostname = socket.gethostname()
+    return f"🛰️ Servidor: {hostname}"
 
 # ---------------------
 # Arranque

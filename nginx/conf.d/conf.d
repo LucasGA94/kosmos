@@ -1,9 +1,0 @@
-http {
-    server {
-        listen 80;
-
-        location / {
-            # tu configuración
-        }
-    }
-}
