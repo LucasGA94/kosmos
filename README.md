@@ -1,160 +1,69 @@
-🌌 Kosmos — App de Objetos Interestelares (IaC + Docker + Ansible)
+# 🌌 Kosmos — App de Objetos Interestelares (IaC + Docker + Ansible) 🌌
 
-Kosmos es una aplicación web interactiva que muestra información sobre objetos cercanos a la Tierra (NEOs, Near Earth Objects) obtenida de la API oficial de la NASA.
-El proyecto está diseñado como ejemplo práctico de Infraestructura como Código (IaC) utilizando Docker, Docker Compose y Ansible para la automatización del despliegue en entornos dev y prod.
+[![Python](https://img.shields.io/badge/Python-3.12-blue)](https://www.python.org/)  
+[![Flask](https://img.shields.io/badge/Flask-2.3-green)](https://flask.palletsprojects.com/)  
+[![Docker](https://img.shields.io/badge/Docker-Container-blue)](https://www.docker.com/)  
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue)](https://www.postgresql.org/)  
 
-📌 Tabla de contenido
+**Kosmos** es una aplicación web interactiva que muestra información sobre objetos cercanos a la Tierra (*NEOs*, *Near Earth Objects*) obtenida de la API oficial de la **NASA**.  
+El proyecto combina buenas prácticas de **Infraestructura como Código (IaC)** con **Docker**, **Docker Compose** y **Ansible**, mostrando un despliegue reproducible para entornos *dev* y *prod*.  
 
-Características
+---
 
-Tecnologías
+## 📌 Tabla de contenido
+- [Características](#características-principales)  
+- [Tecnologías](#tecnologías-utilizadas)  
+- [Demo](#demo)  
+- [Requisitos](#requisitos-previos)  
+- [Ejecución](#ejecución-del-entorno-de-desarrollo)  
+- [Conectar PostgreSQL con pgAdmin](#conectar-a-postgresql-desde-pgadmin)  
+- [Editar HTML, CSS y contenido](#editar-html-css-y-contenido-web)  
+- [Añadir nuevos archivos](#añadir-nuevos-archivos)  
+- [Certificados locales (opcional)](#certificados-locales-opcional)  
+- [Objetivo](#objetivo-del-proyecto)
 
-Demo
+---
 
-Requisitos
+## 🚀 Características principales
+- Consulta la **API NEO de la NASA** (usa `DEMO_KEY` por defecto).  
+- Visualiza objetos cercanos a la Tierra por fecha.  
+- Arquitectura basada en contenedores con **Flask**, **PostgreSQL** y **pgAdmin**.  
+- Despliegue automatizado mediante **Docker Compose**.  
+- **Ansible** prepara hosts y lanza despliegues según inventarios (`dev` / `prod`).  
+- Estructura modular y escalable, fácil de mantener y ampliar.
 
-Ejecución
+---
 
-Conectar PostgreSQL con pgAdmin
+## 🛰️ Tecnologías utilizadas
+- **Backend:** Flask (Python)  
+- **Base de datos:** PostgreSQL  
+- **Gestión de BBDD:** pgAdmin  
+- **Infraestructura:** Docker, Docker Compose, Ansible  
+- **Frontend:** HTML, CSS, JavaScript  
+- **IDE recomendado:** Visual Studio Code (+ extensión *Remote - Containers*)
 
-Editar HTML, CSS y contenido
+---
 
-Certificados locales (opcional)
+## 🎬 Demo
+> Visualiza información de NEOs en tiempo real y gestiona la base de datos desde contenedores Docker.  
 
-Objetivo
+- App Flask: [http://localhost:8000](http://localhost:8000)  
+- pgAdmin: [http://localhost:5050](http://localhost:5050)  
 
-🚀 Características principales
+*(Opcional: agrega una captura o GIF de la app aquí para que el README sea más visual.)*
 
-Consulta la API NEO de la NASA (usa DEMO_KEY por defecto).
+---
 
-Visualiza objetos cercanos a la Tierra por fecha.
+## ⚙️ Requisitos previos
+- Docker  
+- Docker Compose  
+- Visual Studio Code  
+- Extensión opcional: Remote - Containers
 
-Arquitectura basada en contenedores con Flask, PostgreSQL y pgAdmin.
+---
 
-Despliegue automatizado mediante Docker Compose.
-
-Ansible prepara hosts y lanza despliegues según inventarios (dev / prod).
-
-Estructura modular y escalable, fácil de mantener y ampliar.
-
-🛰️ Tecnologías utilizadas
-
-Backend: Flask (Python)
-
-Base de datos: PostgreSQL
-
-Gestión de BBDD: pgAdmin
-
-Infraestructura: Docker, Docker Compose, Ansible
-
-Frontend: HTML, CSS, JavaScript
-
-IDE recomendado: Visual Studio Code (+ extensión Remote - Containers)
-
-🎬 Demo
-
-Visualiza información de NEOs en tiempo real y gestiona la base de datos desde contenedores Docker.
-
-Ejecutar la app localmente:
-
-docker-compose -f docker-compose.dev.yml up --build
-
-
-App Flask: http://localhost:8000
-
-pgAdmin: http://localhost:5050
-
-(Opcional: agrega una captura o GIF de la app aquí para que el README sea más visual.)
-
-⚙️ Requisitos previos
-
-Docker
-
-Docker Compose
-
-Visual Studio Code
-
-Extensión opcional: Remote - Containers
-
-🧩 Ejecución del entorno de desarrollo
-
+## 🧩 Ejecución del entorno de desarrollo
 Desde la raíz del proyecto:
 
+```bash
 docker-compose -f docker-compose.dev.yml up --build
-
-
-Esto levantará los contenedores de:
-
-App Flask (puerto 8000)
-
-PostgreSQL
-
-pgAdmin (puerto 5050)
-
-🗄️ Conectar a PostgreSQL desde pgAdmin
-
-Abre pgAdmin
- y accede con:
-
-Email: admin@local.com
-Password: admin
-
-
-Crear un nuevo servidor:
-
-General → Name: Kosmos DB
-
-Connection →
-
-Host name/address: postgres (si usas Docker)
-o localhost (si pgAdmin está fuera de Docker)
-
-Port: 5432
-
-Maintenance database: kosmos_app
-
-Username: kosmos_app_user
-
-Password: secure_app_password
-
-Guarda y conéctate.
-
-🎨 Editar HTML, CSS y contenido web
-
-Abre el proyecto en VSCode.
-
-Estructura relevante:
-
-templates/ → Archivos HTML
-
-static/ → CSS, JS, imágenes
-
-Cambios:
-
-Modifica CSS y HTML según necesites.
-
-Guarda y recarga http://localhost:8000
-.
-
-Añade nuevos archivos en static/ o templates/ asegurándote de referenciarlos correctamente en Flask.
-
-🔐 Certificados locales (opcional)
-mkdir -p ./nginx/certs
-openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-  -keyout ./nginx/certs/kosmos.key \
-  -out ./nginx/certs/kosmos.crt
-
-
-Esto permite probar HTTPS localmente.
-
-🌠 Objetivo del proyecto
-
-Kosmos sirve como ejemplo educativo para:
-
-Desplegar aplicaciones web en contenedores usando Docker Compose.
-
-Automatizar la preparación de hosts y despliegues con Ansible.
-
-Integrar APIs públicas (NASA NEO API) en proyectos web.
-
-Mostrar buenas prácticas de Infraestructura como Código (IaC) y modularidad en proyectos Python.
