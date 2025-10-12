@@ -20,7 +20,8 @@
             <li>
                 <strong>{{ obj.name }}</strong>
                 <ul>
-                    <li>Estimated maximum diameter (m): {{ obj.estimated_diameter.meters.estimated_diameter_max | round(2) }}</li>
+                    {# MODIFICACIÓN: Se añade un espacio entre el valor redondeado y la 'm' #}
+                    <li>Estimated maximum diameter: {{ obj.estimated_diameter.meters.estimated_diameter_max | round(2) }} m</li>
                     <li>Potentially hazardous:
                         {% if obj.is_potentially_hazardous_asteroid %}
                             <span class="danger">Yes</span>
