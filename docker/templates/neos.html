@@ -20,15 +20,7 @@
             <li>
                 <strong>{{ obj.name }}</strong>
                 <ul>
-                    {# MODIFICACIÓN: Se añade un espacio entre el valor redondeado y la 'm' #}
-                    <li>Estimated maximum diameter: {{ obj.estimated_diameter.meters.estimated_diameter_max | round(2) }} m</li>
-                    <li>Potentially hazardous:
-                        {% if obj.is_potentially_hazardous_asteroid %}
-                            <span class="danger">Yes</span>
-                        {% else %}
-                            No
-                        {% endif %}
-                    </li>
+                    {# 1. Close approach dates (Fecha) #}
                     <li>Close approach dates: 
                         {%- for approach in obj.close_approach_data -%}
                             
@@ -36,13 +28,30 @@
                             
                             {{ date_parts[2] }}-{{ date_parts[1] }}-{{ date_parts[0] }}
                             
-                            <br>
+                            {# NO se añade <br> aquí, se hace en el campo de la distancia #}
                             
-                            Distance: {{ approach.miss_distance.kilometers | float | round(2) }} km
-                            
-                            {%- if not loop.last %} <br><br> {%- endif -%}
+                            {%- if not loop.last %} &mdash; {%- endif -%}
                         {%- endfor -%}
                     </li>
+                    
+                    {# 2. Potentially hazardous #}
+                    <li>Potentially hazardous:
+                        {% if obj.is_potentially_hazardous_asteroid %}
+                            <span class="danger">Yes</span>
+                        {% else %}
+                            No
+                        {% endif %}
+                    </li>
+                    
+                    {# 3. Distance (Se extrae la lógica de distancia del campo de fechas) #}
+                    {# Solo se muestra la primera distancia para mantener la coherencia con el resto de campos (uno por línea) #}
+                    <li>Distance: 
+                        {% set first_approach = obj.close_approach_data[0] %}
+                        {{ first_approach.miss_distance.kilometers | float | round(2) }} km
+                    </li>
+
+                    {# 4. Estimated maximum diameter #}
+                    <li>Estimated maximum diameter: {{ obj.estimated_diameter.meters.estimated_diameter_max | round(2) }} m</li>
                 </ul>
             </li>
         {% endfor %}
