@@ -251,6 +251,13 @@ section > ul > li ul li:hover {
     margin-right: 5px !important;
 }
 
+#news > h2 {
+    text-align: center;
+    font-size: 1.4em;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
 .news-card > div {
     padding: 25px;
 }
