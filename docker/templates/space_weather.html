@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section id="space-weather">
+    <h2>Space Weather</h2>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% elif cme_data %}
+        {% for item in cme_data %}
+            <div class="news-card">
+                <div>
+                    <p>{{ item.time }}</p>
+                    <p>{{ item.note }}</p>
+                    <a href="{{ item.link }}" target="_blank">Read More</a>
+                </div>
+            </div>
+        {% endfor %}
+        
+        <div class="pagination">
+            {% for page in page_range %}
+                <a href="{{ url_for('space_weather', page=page) }}" 
+                   class="pagination-link {% if page == current_page %}active{% endif %}">
+                    {{ page }}
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No data on coronal mass ejections were found.</p>
+    {% endif %}
+</section>
+{% endblock %}

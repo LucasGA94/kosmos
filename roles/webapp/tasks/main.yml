@@ -1,0 +1,19 @@
+---
+- name: Copiar proyecto al host
+  synchronize:
+    src: "./"
+    dest: "/opt/kosmos"
+    rsync_opts:
+      - "--exclude=.git"
+      - "--exclude=venv"
+      - "--exclude=.env"
+  delegate_to: localhost
+
+- name: Build docker-compose (si existe) - levantar contenedores
+  shell: |
+    cd /opt/kosmos
+    docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+  args:
+    chdir: /opt/kosmos
+  register: compose_out
+  changed_when: "'Creating' in compose_out.stdout or 'Recreating' in compose_out.stdout or 'Starting' in compose_out.stdout"

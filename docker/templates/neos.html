@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section id="neos">
+    <h2>NEOs Query</h2>
+    <form method="post" action="/neos">
+        <label for="date">Date:</label>
+        <input type="date" id="date" name="date" value="{{ query_date or today }}" placeholder="2025-09-23">
+        <button type="submit">Search</button>
+    </form>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if results %}
+        <h3>Results ({{ results|length }})</h3>
+        <ul>
+        {% for obj in results %}
+            <li>
+                <strong>{{ obj.name }}</strong>
+                <ul>
+                    <li>Estimated maximum diameter (m): {{ obj.estimated_diameter.meters.estimated_diameter_max | round(2) }}</li>
+                    <li>Potentially hazardous:
+                        {% if obj.is_potentially_hazardous_asteroid %}
+                            <span class="danger">Yes</span>
+                        {% else %}
+                            No
+                        {% endif %}
+                    </li>
+                    <li>Close approach dates:
+                        <ul>
+                            {% for approach in obj.close_approach_data %}
+                                <li>{{ approach.close_approach_date }} - Distance: {{ approach.miss_distance.kilometers }} km</li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+{% endblock %}

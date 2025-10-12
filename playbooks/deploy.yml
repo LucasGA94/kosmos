@@ -1,0 +1,7 @@
+- name: Despliegue Kosmos
+  hosts: web
+  become: true
+  vars_files: []
+  roles:
+    - common
+    - webapp

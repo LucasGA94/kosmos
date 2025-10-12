@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section id="news">
+    <h2>NASA News</h2>
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% elif news %}
+        {% for item in news %}
+            <div class="news-card">
+                {% if item.image %}
+                    <div class="news-image-container">
+                        <img src="{{ item.image }}" alt="{{ item.title }}">
+                    </div>
+                {% endif %}
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.description }}</p>
+                <a href="{{ item.url }}" target="_blank">Read More</a>
+                <p><small>{{ item.date }}</small></p>
+            </div>
+        {% endfor %}
+        <!-- Paginación -->
+        {% if total_pages > 1 %}
+            <div class="pagination">
+                {% for page in page_range %}
+                    <a href="{{ url_for('news', page=page) }}" 
+                       class="pagination-link {% if page == current_page %}active{% endif %}">
+                        {{ page }}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% else %}
+        <p>Failed to load news articles.</p>
+    {% endif %}
+</section>
+{% endblock %}
