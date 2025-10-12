@@ -3,6 +3,21 @@
 <head>
     <meta charset="utf-8">
     <title>Kósmos - Beyond this Realm</title>
+    
+    <script>
+        (function() {
+            const storageKey = 'user-theme';
+            const savedTheme = localStorage.getItem(storageKey);
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            // Si el tema guardado es oscuro, O si no hay tema guardado pero el sistema prefiere oscuro,
+            // aplica la clase 'dark-theme' INMEDIATAMENTE al <html>
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark-theme');
+            }
+        })();
+    </script>
+    
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
 </head>
@@ -18,10 +33,18 @@
                 <li><a href="{{ url_for('apod') }}" class="{% if request.endpoint == 'apod' %}active{% endif %}">Photo of the Day</a></li>
             </ul>
         </nav>
+        
+        <button id="theme-toggle" class="theme-toggle-btn">
+            ☀️
+        </button>
+        
     </header>
 
     <main>
         {% block content %}{% endblock %}
     </main>
+    
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    
 </body>
 </html>

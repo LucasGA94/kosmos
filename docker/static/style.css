@@ -1,40 +1,81 @@
+/* Aplicar box-sizing globalmente para evitar el desbordamiento horizontal */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 /* ==================== VARIABLES Y ESTILOS GLOBALES ==================== */
+
+/* 1. TEMA CLARO (Valores por defecto en :root) */
 :root {
-    --background-color: #f5f5f7;
-    --card-background: #ffffff;
-    --text-color: #1d1d1f;
-    --text-color-light: #6e6e73;
+    --background-color: #f5f5f7;        /* Fondo claro */
+    --card-background-rgb: 255, 255, 255; 
+    --card-background: rgba(255, 255, 255, 0.85); /* Tarjeta clara transparente */
+    --text-color: #1d1d1f;              /* Texto principal oscuro */
+    --text-color-light: #6e6e73;        /* Texto secundario gris */
+    --border-color: #d2d2d7;            /* Borde claro */
+    --error-color: #ff3b30;             /* Rojo de error */
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.08); /* Sombra suave */
+    --header-bg: rgba(255, 255, 255, 0.7); /* Fondo de header claro más transparente */
+    
+    /* Colores de Acento */
     --accent-color: #007aff;
     --accent-color-hover: #0071e3;
-    --border-color: #d2d2d7;
-    --error-color: #ff3b30;
+    
+    /* Variables de radio */
     --border-radius-sm: 8px;
     --border-radius-md: 16px;
-    --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* 2. TEMA OSCURO */
+html.dark-theme {
+    --background-color: #1c1c1e; /* Fondo muy oscuro, casi negro */
+    --card-background-rgb: 44, 44, 46; /* RGB para transparencia en tarjetas */
+    --card-background: rgba(44, 44, 46, 0.6); /* Fondo de tarjeta transparente */
+    --text-color: #ffffff; /* Texto principal blanco */
+    --text-color-light: #a9a9b0; /* Texto secundario gris claro */
+    --border-color: rgba(100, 100, 100, 0.4); /* Borde semitransparente oscuro */
+    --error-color: #ff453a; /* Rojo de error optimizado para oscuro */
+    --shadow: 0 8px 30px rgba(0, 0, 0, 0.6); /* Sombra más pronunciada */
+    --header-bg: rgba(28, 28, 30, 0.8); /* Fondo de header oscuro y transparente */
+}
+
+/* Aplicar el color de fondo a la etiqueta HTML */
+html {
+    background-color: var(--background-color);
+    transition: background-color 0.3s;
 }
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: var(--background-color);
+    background-color: transparent; 
     color: var(--text-color);
     margin: 0;
     line-height: 1.6;
+    transition: color 0.3s; 
 }
 
-/* ==================== HEADER Y TÍTULO ==================== */
+/* ==================== HEADER Y TÍTULO (Glassmorphism) ==================== */
 header {
-    background-color: rgba(255, 255, 255, 0.8);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    background-color: var(--header-bg);
+    backdrop-filter: saturate(180%) blur(15px); /* Consistent glass effect in both themes */
+    -webkit-backdrop-filter: saturate(180%) blur(15px);
     padding: 5px 20px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
     border-bottom: 1px solid var(--border-color);
     width: 100%;
+    position: fixed; /* Fixed positioning to keep header at the top */
+    top: 0; /* Anchor to the top of the viewport */
+    z-index: 1000; /* Ensure header stays above other content */
+}
+
+/* Reduce margin to decrease distance between header and section titles */
+main {
+    padding: 20px 20px; /* Reduced padding for tighter layout */
+    max-width: 900px;
+    margin: auto;
+    margin-top: 80px; /* Reduced from 120px to bring content closer to header */
 }
 
 header h1 {
@@ -78,24 +119,13 @@ nav ul li a {
 
 nav ul li a:hover {
     color: var(--accent-color);
-    background-color: rgba(0, 122, 255, 0.1);
+    background-color: rgba(0, 122, 255, 0.2); 
 }
 
 nav ul li a.active {
     color: var(--accent-color);
-    background-color: rgba(0, 122, 255, 0.2);
+    background-color: rgba(0, 122, 255, 0.3);
     font-weight: 600;
-}
-
-/* ==================== CONTENIDO PRINCIPAL ==================== */
-main {
-    padding: 40px 20px;
-    max-width: 900px;
-    margin: auto;
-}
-
-section {
-    margin-bottom: 60px;
 }
 
 /* ==================== FORMULARIOS Y BOTONES ==================== */
@@ -114,7 +144,7 @@ form label {
 }
 
 input[type="date"] {
-    background-color: var(--card-background);
+    background-color: var(--card-background); 
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius-sm);
     padding: 10px 12px;
@@ -122,12 +152,29 @@ input[type="date"] {
     font-family: inherit;
     width: 180px;
     transition: border-color 0.3s, box-shadow 0.3s;
+    color: var(--text-color);
+    color-scheme: var(--color-scheme, light); 
+}
+
+html.dark-theme input[type="date"] {
+    background-color: #3a3a3c; 
+    color-scheme: dark; 
+}
+
+html.dark-theme input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) brightness(0.8); 
+    color: var(--text-color); 
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: none;
+    color: var(--text-color);
 }
 
 input[type="date"]:focus {
     outline: none;
     border-color: var(--accent-color);
-    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.25);
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.5); 
 }
 
 button {
@@ -135,7 +182,7 @@ button {
     border-radius: var(--border-radius-sm);
     border: none;
     background-color: var(--accent-color);
-    color: white;
+    color: white; 
     cursor: pointer;
     font-size: 1em;
     font-weight: 500;
@@ -147,23 +194,73 @@ button:hover {
     transform: scale(1.03);
 }
 
+/* Botón circular para cambiar tema */
+.theme-toggle-btn {
+    position: fixed; 
+    top: 10px; 
+    right: 20px; 
+    width: 40px; 
+    height: 40px;
+    border-radius: 50%; 
+    display: flex; 
+    justify-content: center;
+    align-items: center;
+    padding: 0; 
+    font-size: 1.2em;
+    line-height: 1;
+    background-color: var(--card-background);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    box-shadow: var(--shadow);
+    z-index: 1010;
+    transition: background-color 0.3s, border-color 0.3s, transform 0.2s;
+    text-indent: -9999px; 
+    overflow: hidden;
+}
+
+.theme-toggle-btn::before {
+    content: '🌙'; /* Moon icon in light mode to switch to dark */
+    position: absolute;
+    font-size: 1.2em;
+    text-indent: 0;
+}
+
+.theme-toggle-btn:hover {
+    background-color: var(--accent-color);
+    color: white;
+    border-color: var(--accent-color);
+    transform: scale(1.1);
+}
+
+html.dark-theme .theme-toggle-btn {
+    background-color: rgba(var(--card-background-rgb), 0.7);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+}
+
+html.dark-theme .theme-toggle-btn::before {
+    content: '☀️'; /* Sun icon in dark mode to switch to light */
+}
+
 /* ==================== MENSAJES DE ERROR ==================== */
 .error {
     color: var(--error-color);
     font-weight: 500;
-    background-color: rgba(255, 59, 48, 0.1);
+    background-color: rgba(255, 59, 48, 0.2);
     padding: 12px 15px;
     border-radius: var(--border-radius-sm);
     margin-bottom: 20px;
 }
 
-/* ==================== LISTAS (Resultados NEOs) ==================== */
+/* ==================== LISTAS (Resultados NEOs - Glassmorphism) ==================== */
 section > ul > li {
-    background-color: var(--card-background);
+    background-color: var(--card-background); 
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
     margin-bottom: 12px;
     padding: 20px;
     border-radius: var(--border-radius-md);
-    border: 1px solid #e5e5e5;
+    border: 1px solid var(--border-color); 
     transition: transform 0.2s, box-shadow 0.2s;
     list-style-type: none;
 }
@@ -199,13 +296,15 @@ section > ul > li ul li:hover {
     font-weight: bold;
 }
 
-/* ==================== NEWS (Tarjetas de Noticias) ==================== */
+/* ==================== NEWS (Tarjetas de Noticias - Glassmorphism) ==================== */
 .news-card {
     background-color: var(--card-background);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
     margin-bottom: 25px;
     border-radius: var(--border-radius-md);
     overflow: hidden;
-    border: 1px solid #e5e5e5;
+    border: 1px solid var(--border-color);
     transition: transform 0.2s, box-shadow 0.2s;
     padding: 20px;
     box-sizing: border-box;
@@ -222,8 +321,12 @@ section > ul > li ul li:hover {
     max-height: 350px;
     display: block;
     object-fit: cover;
-    background-color: var(--background-color);
+    background-color: var(--card-background); 
     border-radius: var(--border-radius-sm);
+}
+
+html.dark-theme .news-card img {
+    background-color: #3a3a3c;
 }
 
 /* ==================== CENTRADO EXCLUSIVO TÍTULO, FORMULARIO Y RESULTADOS ==================== */
@@ -278,7 +381,7 @@ section > ul > li ul li:hover {
     text-decoration: underline;
 }
 
-/* ==================== PAGINACIÓN ==================== */
+/* ==================== PAGINACIÓN (Glassmorphism) ==================== */
 .pagination {
     display: flex;
     justify-content: center;
@@ -290,7 +393,9 @@ section > ul > li ul li:hover {
     display: inline-block;
     padding: 8px 16px;
     border-radius: var(--border-radius-sm);
-    background-color: var(--card-background);
+    background-color: rgba(var(--card-background-rgb), 0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: var(--accent-color);
     text-decoration: none;
     font-size: 1em;
@@ -300,27 +405,29 @@ section > ul > li ul li:hover {
 }
 
 .pagination-link:hover {
-    background-color: var(--accent-color);
+    background-color: rgba(0, 122, 255, 0.5); /* Lighter, semi-transparent accent for hover */
     color: white;
     border-color: var(--accent-color);
     transform: scale(1.05);
 }
 
 .pagination-link.active {
-    background-color: var(--accent-color);
+    background-color: var(--accent-color); /* Solid accent color for active page */
     border-color: var(--accent-color);
     color: white;
     cursor: default;
     font-weight: bold;
 }
 
-/* ==================== APOD (Foto del día) ==================== */
+/* ==================== APOD (Foto del día - Glassmorphism) ==================== */
 .apod {
     text-align: left;
     background-color: var(--card-background);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
     padding: 30px;
     border-radius: var(--border-radius-md);
-    border: 1px solid #e5e5e5;
+    border: 1px solid var(--border-color); 
 }
 
 .apod img {
@@ -339,7 +446,6 @@ section > ul > li ul li:hover {
 }
 
 /* ==================== AJUSTES DE ALINEACIÓN DE TÍTULOS (H2) ==================== */
-
 #space-weather > h2,
 #cosmic > h2 {
     text-align: left !important;
