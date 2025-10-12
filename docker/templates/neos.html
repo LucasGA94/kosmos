@@ -28,12 +28,19 @@
                             No
                         {% endif %}
                     </li>
-                    <li>Close approach dates:
-                        <ul>
-                            {% for approach in obj.close_approach_data %}
-                                <li>{{ approach.close_approach_date }} - Distance: {{ approach.miss_distance.kilometers }} km</li>
-                            {% endfor %}
-                        </ul>
+                    <li>Close approach dates: 
+                        {%- for approach in obj.close_approach_data -%}
+                            
+                            {% set date_parts = approach.close_approach_date.split('-') %}
+                            
+                            {{ date_parts[2] }}-{{ date_parts[1] }}-{{ date_parts[0] }}
+                            
+                            <br>
+                            
+                            Distance: {{ approach.miss_distance.kilometers | float | round(2) }} km
+                            
+                            {%- if not loop.last %} <br><br> {%- endif -%}
+                        {%- endfor -%}
                     </li>
                 </ul>
             </li>

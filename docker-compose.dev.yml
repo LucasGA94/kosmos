@@ -1,5 +1,6 @@
 services:
   web:
+    container_name: kosmos-app
     build:
       context: .
       dockerfile: Dockerfile
@@ -21,7 +22,9 @@ services:
         limits:
           cpus: '0.5'
           memory: 512M
+
   db:
+    container_name: postgres
     image: postgres:16
     env_file:
       - .env
@@ -39,5 +42,6 @@ services:
         limits:
           cpus: '0.5'
           memory: 512M
+
 volumes:
   db_data:

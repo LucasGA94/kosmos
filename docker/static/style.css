@@ -1,15 +1,15 @@
 /* ==================== VARIABLES Y ESTILOS GLOBALES ==================== */
 :root {
-    --background-color: #f5f5f7; /* Gris claro de fondo, estilo Apple */
-    --card-background: #ffffff;   /* Blanco para las tarjetas y elementos */
-    --text-color: #1d1d1f;        /* Negro/gris oscuro para texto */
-    --text-color-light: #6e6e73;  /* Gris más claro para texto secundario */
-    --accent-color: #007aff;      /* Azul vibrante de Apple */
-    --accent-color-hover: #0071e3;/* Azul más oscuro para hover */
-    --border-color: #d2d2d7;      /* Borde sutil */
-    --error-color: #ff3b30;       /* Rojo de error de Apple */
+    --background-color: #f5f5f7;
+    --card-background: #ffffff;
+    --text-color: #1d1d1f;
+    --text-color-light: #6e6e73;
+    --accent-color: #007aff;
+    --accent-color-hover: #0071e3;
+    --border-color: #d2d2d7;
+    --error-color: #ff3b30;
     --border-radius-sm: 8px;
-    --border-radius-md: 16px;      /* Bordes más redondeados para las tarjetas */
+    --border-radius-md: 16px;
     --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
@@ -51,7 +51,7 @@ nav ul {
     list-style: none;
     display: flex;
     justify-content: center;
-    flex-wrap: wrap; /* Para que el menú se adapte en pantallas pequeñas */
+    flex-wrap: wrap;
     gap: 15px 25px;
     padding: 0;
     margin: 0;
@@ -316,7 +316,7 @@ section > ul > li ul li:hover {
 
 /* ==================== APOD (Foto del día) ==================== */
 .apod {
-    text-align: justify;
+    text-align: left;
     background-color: var(--card-background);
     padding: 30px;
     border-radius: var(--border-radius-md);
@@ -329,16 +329,34 @@ section > ul > li ul li:hover {
     margin-top: 20px;
 }
 
-.apod h2 {
-    font-size: 1.8em;
-    font-weight: 600;
-    margin-bottom: 10px;
-}
-
 .apod p {
     font-size: 1.1em;
     color: var(--text-color-light);
     max-width: 800px;
     margin-left: auto;
     margin-right: auto;
+    text-align: justify;
+}
+
+/* ==================== AJUSTES DE ALINEACIÓN DE TÍTULOS (H2) ==================== */
+
+#space-weather > h2,
+#cosmic > h2 {
+    text-align: left !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 15px;
+}
+
+#news > h2 {
+    text-align: left;
+    padding-left: 15px;
+}
+
+.apod h2 {
+    font-size: 1.4em;
+    font-weight: 600;
+    margin-bottom: 10px;
+    text-align: left;
+    padding-left: 15px;
 }
