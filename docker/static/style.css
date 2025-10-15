@@ -466,3 +466,51 @@ html.dark-theme .news-card img {
     text-align: left;
     padding-left: 15px;
 }
+
+/* ==================== FOOTER STYLES ==================== */
+.footer {
+    text-align: center;
+    padding: 20px 15px;
+    margin-top: 30px;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--card-background);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 0.9em;
+    color: var(--text-color-light);
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.footer p {
+    margin: 5px 0;
+}
+
+.footer a {
+    color: var(--accent-color);
+    text-decoration: none;
+    margin: 0 8px;
+    transition: color 0.3s;
+}
+
+.footer a:hover {
+    color: var(--accent-color-hover);
+    text-decoration: underline;
+}
+
+/* Responsive adjustments for footer */
+@media (max-width: 768px) {
+    .footer {
+        font-size: 0.85em;
+        padding: 15px 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .footer {
+        font-size: 0.8em;
+        padding: 10px 8px;
+    }
+    .footer a {
+        margin: 0 5px;
+    }
+}

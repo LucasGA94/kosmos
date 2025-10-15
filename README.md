@@ -1,4 +1,4 @@
-# Kosmos — Aplicación de Objetos Interestelares 🌌
+# Kósmos — Aplicación de Objetos Interestelares 🌌
 
 [![Python](https://img.shields.io/badge/Python-3.10-blue)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-2.3-green)](https://flask.palletsprojects.com/)
