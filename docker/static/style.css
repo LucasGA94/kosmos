@@ -70,6 +70,18 @@ header {
     z-index: 1000; /* Ensure header stays above other content */
 }
 
+/* Estilo para el enlace del título */
+header a {
+    text-decoration: none; /* Remove default blue underline */
+    color: inherit; /* Inherit text color from h1 */
+    transition: color 0.3s, transform 0.2s; /* Smooth transition for hover effects */
+}
+
+header a:hover {
+    color: var(--accent-color); /* Change color on hover */
+    transform: scale(1.05); /* Subtle scaling effect on hover */
+}
+
 /* Reduce margin to decrease distance between header and section titles */
 main {
     padding: 20px 20px; /* Reduced padding for tighter layout */

@@ -23,7 +23,9 @@
 </head>
 <body>
     <header>
-        <h1>Kósmos - Beyond this Realm</h1>
+        <a href="{{ url_for('neos') }}">
+            <h1>Kósmos - Beyond this Realm</h1>
+        </a>
         <nav>
             <ul>
                 <li><a href="{{ url_for('neos') }}" class="{% if request.endpoint == 'neos' %}active{% endif %}">Search NEOs</a></li>
@@ -37,7 +39,6 @@
         <button id="theme-toggle" class="theme-toggle-btn">
             ☀️
         </button>
-        
     </header>
 
     <main>
